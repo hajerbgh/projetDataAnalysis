@@ -1,0 +1,81 @@
+table D_Dim_Indicateur
+	lineageTag: bba24471-e216-4355-8a95-69b5a6dd1280
+
+	column D_IndicatorKey
+		dataType: int64
+		isHidden
+		lineageTag: 93a52e84-35ea-46c5-aa16-fa6ade9248fb
+		summarizeBy: none
+		sourceColumn: D_IndicatorKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column CodeIndicateur
+		dataType: string
+		lineageTag: 74657e6d-e3bf-4e3d-9724-4509639b30fe
+		summarizeBy: none
+		sourceColumn: CodeIndicateur
+
+		annotation SummarizationSetBy = Automatic
+
+	column Indicateur
+		dataType: string
+		lineageTag: c20d7fc7-ff1a-434a-8aaa-65aaca84d0d1
+		summarizeBy: none
+		sourceColumn: Indicateur
+
+		annotation SummarizationSetBy = Automatic
+
+	column Unite
+		dataType: string
+		lineageTag: 345abc17-47ae-4aea-bae3-7c8be3bfc7d2
+		summarizeBy: none
+		sourceColumn: Unite
+
+		annotation SummarizationSetBy = Automatic
+
+	column Categorie
+		dataType: string
+		lineageTag: 00249ac2-6e68-4280-b05a-2e71ef412cb4
+		summarizeBy: none
+		sourceColumn: Categorie
+
+		annotation SummarizationSetBy = Automatic
+
+	column Periodicite
+		dataType: string
+		lineageTag: d6ff8a53-240d-4e27-967f-965122fd54fd
+		summarizeBy: none
+		sourceColumn: Periodicite
+
+		annotation SummarizationSetBy = Automatic
+
+	column SensFavorable
+		dataType: string
+		lineageTag: 85ce47d8-6abb-4fff-bdc1-1a0c51a8d9cd
+		summarizeBy: none
+		sourceColumn: SensFavorable
+
+		annotation SummarizationSetBy = Automatic
+
+	column RegleAgregation
+		dataType: string
+		lineageTag: 2faa014c-8e8e-4656-88f8-fe6d68127b74
+		summarizeBy: none
+		sourceColumn: RegleAgregation
+
+		annotation SummarizationSetBy = Automatic
+
+	partition D_Dim_Indicateur = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(ServeurSQL, BaseDW),
+				    Donnees = Source{[Schema="dm_ss",Item="D_Dim_Indicateur"]}[Data]
+				in
+				    Donnees
+
+	annotation PBI_ResultType = Table
+
+	annotation GHI_Etoile = D — Systèmes de santé
+

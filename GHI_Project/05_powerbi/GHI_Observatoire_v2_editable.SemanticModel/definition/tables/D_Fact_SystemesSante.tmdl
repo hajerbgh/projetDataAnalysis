@@ -1,0 +1,425 @@
+table D_Fact_SystemesSante
+	lineageTag: 0909b518-9cc6-4a51-b8e4-729ed7eab67e
+
+	measure 'D Moyenne pondérée' =
+			VAR _num = SUMX ( D_Fact_SystemesSante, D_Fact_SystemesSante[Valeur] * D_Fact_SystemesSante[PopulationRef] )
+			VAR _den = SUMX ( FILTER ( D_Fact_SystemesSante, NOT ISBLANK ( D_Fact_SystemesSante[PopulationRef] ) ), D_Fact_SystemesSante[PopulationRef] )
+			RETURN IF ( _den > 0, DIVIDE ( _num, _den ), AVERAGE ( D_Fact_SystemesSante[Valeur] ) )
+		formatString: #,0.0
+		isHidden
+		displayFolder: _Base
+		lineageTag: 3b0545bf-95b8-4c8a-b224-7eb7e3da12d9
+
+	measure '1-10 Médecins pour 1 000 hab.' =
+			-- dernière valeur disponible <= année sélectionnée, par pays, puis moyenne pondérée par la population
+			VAR _an = MAX ( D_Dim_Date[Annee] )
+			VAR _t =
+			    ADDCOLUMNS (
+			        ADDCOLUMNS (
+			            VALUES ( D_Dim_Pays[ISO3] ),
+			            "@a", CALCULATE ( MAXX ( D_Fact_SystemesSante, RELATED ( D_Dim_Date[Annee] ) ), D_Dim_Indicateur[CodeIndicateur] = "PHYS", REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] <= _an )
+			        ),
+			        "@v", VAR _y = [@a] RETURN CALCULATE ( AVERAGE ( D_Fact_SystemesSante[Valeur] ), D_Dim_Indicateur[CodeIndicateur] = "PHYS", REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] = _y ),
+			        "@w", VAR _y = [@a] RETURN CALCULATE ( MAX ( D_Fact_SystemesSante[PopulationRef] ), D_Dim_Indicateur[CodeIndicateur] = "PHYS", REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] = _y )
+			    )
+			VAR _ok = FILTER ( _t, NOT ISBLANK ( [@v] ) )
+			VAR _den = SUMX ( _ok, [@w] )
+			RETURN IF ( _den > 0, DIVIDE ( SUMX ( _ok, [@v] * [@w] ), _den ), AVERAGEX ( _ok, [@v] ) )
+		formatString: #,0.00
+		displayFolder: KPI
+		lineageTag: fc6756b3-e724-4d85-bd1a-6a4149ddbfbe
+
+	measure '1-11 Infirmiers et sages-femmes pour 1 000 hab.' =
+			-- dernière valeur disponible <= année sélectionnée, par pays, puis moyenne pondérée par la population
+			VAR _an = MAX ( D_Dim_Date[Annee] )
+			VAR _t =
+			    ADDCOLUMNS (
+			        ADDCOLUMNS (
+			            VALUES ( D_Dim_Pays[ISO3] ),
+			            "@a", CALCULATE ( MAXX ( D_Fact_SystemesSante, RELATED ( D_Dim_Date[Annee] ) ), D_Dim_Indicateur[CodeIndicateur] = "NURSES", REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] <= _an )
+			        ),
+			        "@v", VAR _y = [@a] RETURN CALCULATE ( AVERAGE ( D_Fact_SystemesSante[Valeur] ), D_Dim_Indicateur[CodeIndicateur] = "NURSES", REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] = _y ),
+			        "@w", VAR _y = [@a] RETURN CALCULATE ( MAX ( D_Fact_SystemesSante[PopulationRef] ), D_Dim_Indicateur[CodeIndicateur] = "NURSES", REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] = _y )
+			    )
+			VAR _ok = FILTER ( _t, NOT ISBLANK ( [@v] ) )
+			VAR _den = SUMX ( _ok, [@w] )
+			RETURN IF ( _den > 0, DIVIDE ( SUMX ( _ok, [@v] * [@w] ), _den ), AVERAGEX ( _ok, [@v] ) )
+		formatString: #,0.00
+		displayFolder: KPI
+		lineageTag: d5074ca9-522f-41c1-99dc-bd467d4786f4
+
+	measure '1-13 Dépenses courantes de santé (% PIB)' =
+			-- dernière valeur disponible <= année sélectionnée, par pays, puis moyenne pondérée par la population
+			VAR _an = MAX ( D_Dim_Date[Annee] )
+			VAR _t =
+			    ADDCOLUMNS (
+			        ADDCOLUMNS (
+			            VALUES ( D_Dim_Pays[ISO3] ),
+			            "@a", CALCULATE ( MAXX ( D_Fact_SystemesSante, RELATED ( D_Dim_Date[Annee] ) ), D_Dim_Indicateur[CodeIndicateur] = "CHE_GDP", REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] <= _an )
+			        ),
+			        "@v", VAR _y = [@a] RETURN CALCULATE ( AVERAGE ( D_Fact_SystemesSante[Valeur] ), D_Dim_Indicateur[CodeIndicateur] = "CHE_GDP", REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] = _y ),
+			        "@w", VAR _y = [@a] RETURN CALCULATE ( MAX ( D_Fact_SystemesSante[PopulationRef] ), D_Dim_Indicateur[CodeIndicateur] = "CHE_GDP", REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] = _y )
+			    )
+			VAR _ok = FILTER ( _t, NOT ISBLANK ( [@v] ) )
+			VAR _den = SUMX ( _ok, [@w] )
+			RETURN IF ( _den > 0, DIVIDE ( SUMX ( _ok, [@v] * [@w] ), _den ), AVERAGEX ( _ok, [@v] ) )
+		formatString: #,0.00
+		displayFolder: KPI
+		lineageTag: d0cf3116-8648-461e-a24b-73f4b0ebccda
+
+	measure '1-14 Dépenses de santé par habitant (US$)' =
+			-- dernière valeur disponible <= année sélectionnée, par pays, puis moyenne pondérée par la population
+			VAR _an = MAX ( D_Dim_Date[Annee] )
+			VAR _t =
+			    ADDCOLUMNS (
+			        ADDCOLUMNS (
+			            VALUES ( D_Dim_Pays[ISO3] ),
+			            "@a", CALCULATE ( MAXX ( D_Fact_SystemesSante, RELATED ( D_Dim_Date[Annee] ) ), D_Dim_Indicateur[CodeIndicateur] = "CHE_PC", REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] <= _an )
+			        ),
+			        "@v", VAR _y = [@a] RETURN CALCULATE ( AVERAGE ( D_Fact_SystemesSante[Valeur] ), D_Dim_Indicateur[CodeIndicateur] = "CHE_PC", REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] = _y ),
+			        "@w", VAR _y = [@a] RETURN CALCULATE ( MAX ( D_Fact_SystemesSante[PopulationRef] ), D_Dim_Indicateur[CodeIndicateur] = "CHE_PC", REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] = _y )
+			    )
+			VAR _ok = FILTER ( _t, NOT ISBLANK ( [@v] ) )
+			VAR _den = SUMX ( _ok, [@w] )
+			RETURN IF ( _den > 0, DIVIDE ( SUMX ( _ok, [@v] * [@w] ), _den ), AVERAGEX ( _ok, [@v] ) )
+		formatString: #,0.00
+		displayFolder: KPI
+		lineageTag: 5d0d7e89-2632-41fa-abe5-5eac2e197266
+
+	measure '1-15 Part des paiements directs (%)' =
+			-- dernière valeur disponible <= année sélectionnée, par pays, puis moyenne pondérée par la population
+			VAR _an = MAX ( D_Dim_Date[Annee] )
+			VAR _t =
+			    ADDCOLUMNS (
+			        ADDCOLUMNS (
+			            VALUES ( D_Dim_Pays[ISO3] ),
+			            "@a", CALCULATE ( MAXX ( D_Fact_SystemesSante, RELATED ( D_Dim_Date[Annee] ) ), D_Dim_Indicateur[CodeIndicateur] = "OOP_CHE", REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] <= _an )
+			        ),
+			        "@v", VAR _y = [@a] RETURN CALCULATE ( AVERAGE ( D_Fact_SystemesSante[Valeur] ), D_Dim_Indicateur[CodeIndicateur] = "OOP_CHE", REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] = _y ),
+			        "@w", VAR _y = [@a] RETURN CALCULATE ( MAX ( D_Fact_SystemesSante[PopulationRef] ), D_Dim_Indicateur[CodeIndicateur] = "OOP_CHE", REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] = _y )
+			    )
+			VAR _ok = FILTER ( _t, NOT ISBLANK ( [@v] ) )
+			VAR _den = SUMX ( _ok, [@w] )
+			RETURN IF ( _den > 0, DIVIDE ( SUMX ( _ok, [@v] * [@w] ), _den ), AVERAGEX ( _ok, [@v] ) )
+		formatString: #,0.00
+		displayFolder: KPI
+		lineageTag: 2ace2401-f808-4e83-87e2-c7e745951fcf
+
+	measure '1-16 Indice de couverture des services (0-100)' =
+			-- dernière valeur disponible <= année sélectionnée, par pays, puis moyenne pondérée par la population
+			VAR _an = MAX ( D_Dim_Date[Annee] )
+			VAR _t =
+			    ADDCOLUMNS (
+			        ADDCOLUMNS (
+			            VALUES ( D_Dim_Pays[ISO3] ),
+			            "@a", CALCULATE ( MAXX ( D_Fact_SystemesSante, RELATED ( D_Dim_Date[Annee] ) ), D_Dim_Indicateur[CodeIndicateur] = "UHC_SCI", REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] <= _an )
+			        ),
+			        "@v", VAR _y = [@a] RETURN CALCULATE ( AVERAGE ( D_Fact_SystemesSante[Valeur] ), D_Dim_Indicateur[CodeIndicateur] = "UHC_SCI", REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] = _y ),
+			        "@w", VAR _y = [@a] RETURN CALCULATE ( MAX ( D_Fact_SystemesSante[PopulationRef] ), D_Dim_Indicateur[CodeIndicateur] = "UHC_SCI", REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] = _y )
+			    )
+			VAR _ok = FILTER ( _t, NOT ISBLANK ( [@v] ) )
+			VAR _den = SUMX ( _ok, [@w] )
+			RETURN IF ( _den > 0, DIVIDE ( SUMX ( _ok, [@v] * [@w] ), _den ), AVERAGEX ( _ok, [@v] ) )
+		formatString: #,0.00
+		displayFolder: KPI
+		lineageTag: 4a896680-f586-4ac7-bed3-e6661d683ff4
+
+	measure '2-01 Lits d''hôpital pour 1 000 hab.' =
+			-- dernière valeur disponible <= année sélectionnée, par pays, puis moyenne pondérée par la population
+			VAR _an = MAX ( D_Dim_Date[Annee] )
+			VAR _t =
+			    ADDCOLUMNS (
+			        ADDCOLUMNS (
+			            VALUES ( D_Dim_Pays[ISO3] ),
+			            "@a", CALCULATE ( MAXX ( D_Fact_SystemesSante, RELATED ( D_Dim_Date[Annee] ) ), D_Dim_Indicateur[CodeIndicateur] = "BEDS", REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] <= _an )
+			        ),
+			        "@v", VAR _y = [@a] RETURN CALCULATE ( AVERAGE ( D_Fact_SystemesSante[Valeur] ), D_Dim_Indicateur[CodeIndicateur] = "BEDS", REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] = _y ),
+			        "@w", VAR _y = [@a] RETURN CALCULATE ( MAX ( D_Fact_SystemesSante[PopulationRef] ), D_Dim_Indicateur[CodeIndicateur] = "BEDS", REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] = _y )
+			    )
+			VAR _ok = FILTER ( _t, NOT ISBLANK ( [@v] ) )
+			VAR _den = SUMX ( _ok, [@w] )
+			RETURN IF ( _den > 0, DIVIDE ( SUMX ( _ok, [@v] * [@w] ), _den ), AVERAGEX ( _ok, [@v] ) )
+		formatString: #,0.00
+		displayFolder: KPI
+		lineageTag: 11b32f3e-fc3c-4d8d-b5d1-049cce90da19
+
+	measure '2-03 Densité de scanners CT (par million)' =
+			-- dernière valeur disponible <= année sélectionnée, par pays, puis moyenne pondérée par la population
+			VAR _an = MAX ( D_Dim_Date[Annee] )
+			VAR _t =
+			    ADDCOLUMNS (
+			        ADDCOLUMNS (
+			            VALUES ( D_Dim_Pays[ISO3] ),
+			            "@a", CALCULATE ( MAXX ( D_Fact_SystemesSante, RELATED ( D_Dim_Date[Annee] ) ), D_Dim_Indicateur[CodeIndicateur] = "DEV_CT", REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] <= _an )
+			        ),
+			        "@v", VAR _y = [@a] RETURN CALCULATE ( AVERAGE ( D_Fact_SystemesSante[Valeur] ), D_Dim_Indicateur[CodeIndicateur] = "DEV_CT", REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] = _y ),
+			        "@w", VAR _y = [@a] RETURN CALCULATE ( MAX ( D_Fact_SystemesSante[PopulationRef] ), D_Dim_Indicateur[CodeIndicateur] = "DEV_CT", REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] = _y )
+			    )
+			VAR _ok = FILTER ( _t, NOT ISBLANK ( [@v] ) )
+			VAR _den = SUMX ( _ok, [@w] )
+			RETURN IF ( _den > 0, DIVIDE ( SUMX ( _ok, [@v] * [@w] ), _den ), AVERAGEX ( _ok, [@v] ) )
+		formatString: #,0.00
+		displayFolder: KPI
+		lineageTag: 65717a14-c863-4999-86a9-6d2ed3c1b8c6
+
+	measure '2-04 Densité d''IRM (par million)' =
+			-- dernière valeur disponible <= année sélectionnée, par pays, puis moyenne pondérée par la population
+			VAR _an = MAX ( D_Dim_Date[Annee] )
+			VAR _t =
+			    ADDCOLUMNS (
+			        ADDCOLUMNS (
+			            VALUES ( D_Dim_Pays[ISO3] ),
+			            "@a", CALCULATE ( MAXX ( D_Fact_SystemesSante, RELATED ( D_Dim_Date[Annee] ) ), D_Dim_Indicateur[CodeIndicateur] = "DEV_MRI", REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] <= _an )
+			        ),
+			        "@v", VAR _y = [@a] RETURN CALCULATE ( AVERAGE ( D_Fact_SystemesSante[Valeur] ), D_Dim_Indicateur[CodeIndicateur] = "DEV_MRI", REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] = _y ),
+			        "@w", VAR _y = [@a] RETURN CALCULATE ( MAX ( D_Fact_SystemesSante[PopulationRef] ), D_Dim_Indicateur[CodeIndicateur] = "DEV_MRI", REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] = _y )
+			    )
+			VAR _ok = FILTER ( _t, NOT ISBLANK ( [@v] ) )
+			VAR _den = SUMX ( _ok, [@w] )
+			RETURN IF ( _den > 0, DIVIDE ( SUMX ( _ok, [@v] * [@w] ), _den ), AVERAGEX ( _ok, [@v] ) )
+		formatString: #,0.00
+		displayFolder: KPI
+		lineageTag: 983970e9-64b7-4838-a464-4988e5484b0d
+
+	measure '2-05 Densité de radiothérapie (par million)' =
+			-- dernière valeur disponible <= année sélectionnée, par pays, puis moyenne pondérée par la population
+			VAR _an = MAX ( D_Dim_Date[Annee] )
+			VAR _t =
+			    ADDCOLUMNS (
+			        ADDCOLUMNS (
+			            VALUES ( D_Dim_Pays[ISO3] ),
+			            "@a", CALCULATE ( MAXX ( D_Fact_SystemesSante, RELATED ( D_Dim_Date[Annee] ) ), D_Dim_Indicateur[CodeIndicateur] = "DEV_RT", REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] <= _an )
+			        ),
+			        "@v", VAR _y = [@a] RETURN CALCULATE ( AVERAGE ( D_Fact_SystemesSante[Valeur] ), D_Dim_Indicateur[CodeIndicateur] = "DEV_RT", REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] = _y ),
+			        "@w", VAR _y = [@a] RETURN CALCULATE ( MAX ( D_Fact_SystemesSante[PopulationRef] ), D_Dim_Indicateur[CodeIndicateur] = "DEV_RT", REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] = _y )
+			    )
+			VAR _ok = FILTER ( _t, NOT ISBLANK ( [@v] ) )
+			VAR _den = SUMX ( _ok, [@w] )
+			RETURN IF ( _den > 0, DIVIDE ( SUMX ( _ok, [@v] * [@w] ), _den ), AVERAGEX ( _ok, [@v] ) )
+		formatString: #,0.00
+		displayFolder: KPI
+		lineageTag: 4f4bb3f0-419d-44d5-a517-c91502403f78
+
+	measure '2-06a Densité de TEP (par million)' =
+			-- dernière valeur disponible <= année sélectionnée, par pays, puis moyenne pondérée par la population
+			VAR _an = MAX ( D_Dim_Date[Annee] )
+			VAR _t =
+			    ADDCOLUMNS (
+			        ADDCOLUMNS (
+			            VALUES ( D_Dim_Pays[ISO3] ),
+			            "@a", CALCULATE ( MAXX ( D_Fact_SystemesSante, RELATED ( D_Dim_Date[Annee] ) ), D_Dim_Indicateur[CodeIndicateur] = "DEV_PET", REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] <= _an )
+			        ),
+			        "@v", VAR _y = [@a] RETURN CALCULATE ( AVERAGE ( D_Fact_SystemesSante[Valeur] ), D_Dim_Indicateur[CodeIndicateur] = "DEV_PET", REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] = _y ),
+			        "@w", VAR _y = [@a] RETURN CALCULATE ( MAX ( D_Fact_SystemesSante[PopulationRef] ), D_Dim_Indicateur[CodeIndicateur] = "DEV_PET", REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] = _y )
+			    )
+			VAR _ok = FILTER ( _t, NOT ISBLANK ( [@v] ) )
+			VAR _den = SUMX ( _ok, [@w] )
+			RETURN IF ( _den > 0, DIVIDE ( SUMX ( _ok, [@v] * [@w] ), _den ), AVERAGEX ( _ok, [@v] ) )
+		formatString: #,0.00
+		displayFolder: KPI
+		lineageTag: c85aef25-60a4-4a39-8dda-af7bebfa64b4
+
+	measure '2-06b Densité de gamma-caméras (par million)' =
+			-- dernière valeur disponible <= année sélectionnée, par pays, puis moyenne pondérée par la population
+			VAR _an = MAX ( D_Dim_Date[Annee] )
+			VAR _t =
+			    ADDCOLUMNS (
+			        ADDCOLUMNS (
+			            VALUES ( D_Dim_Pays[ISO3] ),
+			            "@a", CALCULATE ( MAXX ( D_Fact_SystemesSante, RELATED ( D_Dim_Date[Annee] ) ), D_Dim_Indicateur[CodeIndicateur] = "DEV_GAMMA", REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] <= _an )
+			        ),
+			        "@v", VAR _y = [@a] RETURN CALCULATE ( AVERAGE ( D_Fact_SystemesSante[Valeur] ), D_Dim_Indicateur[CodeIndicateur] = "DEV_GAMMA", REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] = _y ),
+			        "@w", VAR _y = [@a] RETURN CALCULATE ( MAX ( D_Fact_SystemesSante[PopulationRef] ), D_Dim_Indicateur[CodeIndicateur] = "DEV_GAMMA", REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] = _y )
+			    )
+			VAR _ok = FILTER ( _t, NOT ISBLANK ( [@v] ) )
+			VAR _den = SUMX ( _ok, [@w] )
+			RETURN IF ( _den > 0, DIVIDE ( SUMX ( _ok, [@v] * [@w] ), _den ), AVERAGEX ( _ok, [@v] ) )
+		formatString: #,0.00
+		displayFolder: KPI
+		lineageTag: 09721646-d132-4a78-99d6-570e7bcb4915
+
+	measure '2-07 Densité de mammographes (par million de femmes 50-69 ans)' =
+			-- dernière valeur disponible <= année sélectionnée, par pays, puis moyenne pondérée par la population
+			VAR _an = MAX ( D_Dim_Date[Annee] )
+			VAR _t =
+			    ADDCOLUMNS (
+			        ADDCOLUMNS (
+			            VALUES ( D_Dim_Pays[ISO3] ),
+			            "@a", CALCULATE ( MAXX ( D_Fact_SystemesSante, RELATED ( D_Dim_Date[Annee] ) ), D_Dim_Indicateur[CodeIndicateur] = "DEV_MAMMO", REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] <= _an )
+			        ),
+			        "@v", VAR _y = [@a] RETURN CALCULATE ( AVERAGE ( D_Fact_SystemesSante[Valeur] ), D_Dim_Indicateur[CodeIndicateur] = "DEV_MAMMO", REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] = _y ),
+			        "@w", VAR _y = [@a] RETURN CALCULATE ( MAX ( D_Fact_SystemesSante[PopulationRef] ), D_Dim_Indicateur[CodeIndicateur] = "DEV_MAMMO", REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] = _y )
+			    )
+			VAR _ok = FILTER ( _t, NOT ISBLANK ( [@v] ) )
+			VAR _den = SUMX ( _ok, [@w] )
+			RETURN AVERAGEX ( _ok, [@v] )
+		formatString: #,0.00
+		displayFolder: KPI
+		lineageTag: e2d30df6-7454-4456-b44b-0e3698f5a5b0
+
+	measure '1-12 Professionnels de santé pour 1 000 hab.' =
+			VAR _m = [1-10 Médecins pour 1 000 hab.]
+			VAR _i = [1-11 Infirmiers et sages-femmes pour 1 000 hab.]
+			RETURN IF ( NOT ISBLANK ( _m ) && NOT ISBLANK ( _i ), _m + _i )
+		formatString: #,0.00
+		displayFolder: KPI
+		lineageTag: bc58b5a7-6919-4805-82bd-330a3e6b424c
+
+	measure '2-08 Densité d''imagerie lourde CT + IRM (/100 000)' =
+			VAR _ct = [2-03 Densité de scanners CT (par million)]
+			VAR _irm = [2-04 Densité d'IRM (par million)]
+			RETURN IF ( NOT ISBLANK ( _ct ) && NOT ISBLANK ( _irm ), ( _ct + _irm ) / 10 )
+		formatString: #,0.00
+		displayFolder: KPI
+		lineageTag: 50f70889-3eca-47bd-94a8-79e3c4982448
+
+	measure 'D Dernière valeur (indicateur sélectionné)' =
+			-- dernière valeur disponible <= année sélectionnée, par pays, puis moyenne pondérée par la population
+			VAR _an = MAX ( D_Dim_Date[Annee] )
+			VAR _t =
+			    ADDCOLUMNS (
+			        ADDCOLUMNS (
+			            VALUES ( D_Dim_Pays[ISO3] ),
+			            "@a", CALCULATE ( MAXX ( D_Fact_SystemesSante, RELATED ( D_Dim_Date[Annee] ) ), REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] <= _an )
+			        ),
+			        "@v", VAR _y = [@a] RETURN CALCULATE ( AVERAGE ( D_Fact_SystemesSante[Valeur] ), REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] = _y ),
+			        "@w", VAR _y = [@a] RETURN CALCULATE ( MAX ( D_Fact_SystemesSante[PopulationRef] ), REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] = _y )
+			    )
+			VAR _ok = FILTER ( _t, NOT ISBLANK ( [@v] ) )
+			VAR _den = SUMX ( _ok, [@w] )
+			RETURN IF ( HASONEVALUE ( D_Dim_Indicateur[CodeIndicateur] ), IF ( _den > 0, DIVIDE ( SUMX ( _ok, [@v] * [@w] ), _den ), AVERAGEX ( _ok, [@v] ) ) )
+		formatString: #,0.00
+		displayFolder: Exploration
+		lineageTag: 92c8a9ab-b4fd-4901-9a08-e1879869d9e1
+
+	measure '2-10 Variation entre deux millésimes (%)' =
+			-- indicateur sélectionné : dernier millésime <= année affichée vs millésime précédent
+			VAR _an = MAX ( D_Dim_Date[Annee] )
+			VAR _y1 = CALCULATE ( MAXX ( D_Fact_SystemesSante, RELATED ( D_Dim_Date[Annee] ) ), REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] <= _an )
+			VAR _y0 = CALCULATE ( MAXX ( D_Fact_SystemesSante, RELATED ( D_Dim_Date[Annee] ) ), REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] < _y1 )
+			VAR _v1 = CALCULATE ( [D Moyenne pondérée], REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] = _y1 )
+			VAR _v0 = CALCULATE ( [D Moyenne pondérée], REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] = _y0 )
+			RETURN IF ( HASONEVALUE ( D_Dim_Indicateur[CodeIndicateur] ) && NOT ISBLANK ( _v0 ) && _v0 <> 0, ( DIVIDE ( _v1, _v0 ) - 1 ) * 100 )
+		formatString: +#,0.0;-#,0.0;0
+		displayFolder: KPI
+		lineageTag: d069df25-c1c2-45db-bc19-fd2a056716e0
+
+	measure '2-11 Variation des lits sur 5 ans (%)' =
+			VAR _an = MAX ( D_Dim_Date[Annee] )
+			VAR _v = CALCULATE ( [D Moyenne pondérée], D_Dim_Indicateur[CodeIndicateur] = "BEDS", REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] = _an )
+			VAR _p = CALCULATE ( [D Moyenne pondérée], D_Dim_Indicateur[CodeIndicateur] = "BEDS", REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] = _an - 5 )
+			RETURN IF ( NOT ISBLANK ( _v ) && NOT ISBLANK ( _p ) && _p <> 0, ( DIVIDE ( _v, _p ) - 1 ) * 100 )
+		formatString: +#,0.0;-#,0.0;0
+		displayFolder: KPI
+		lineageTag: a8fde37d-6cd8-43cb-a6a3-38ea2532c513
+
+	measure '2-12 Écart à la médiane du groupe de revenu' =
+			VAR _grp = SELECTEDVALUE ( D_Dim_Pays[GroupeRevenu] )
+			VAR _v = [D Dernière valeur (indicateur sélectionné)]
+			VAR _med =
+			    CALCULATE (
+			        MEDIANX ( VALUES ( D_Dim_Pays[ISO3] ), [D Dernière valeur (indicateur sélectionné)] ),
+			        REMOVEFILTERS ( D_Dim_Pays ), D_Dim_Pays[GroupeRevenu] = _grp
+			    )
+			RETURN IF ( HASONEVALUE ( D_Dim_Pays[ISO3] ) && NOT ISBLANK ( _v ), _v - _med )
+		formatString: +#,0.00;-#,0.00;0
+		displayFolder: KPI
+		lineageTag: 95152344-df87-42f2-8812-2c6133d183eb
+
+	measure '2-13 Taux de renseignement (%)' =
+			VAR _avec = CALCULATE ( DISTINCTCOUNT ( D_Fact_SystemesSante[D_CountryKey] ) )
+			VAR _perimetre = COUNTROWS ( ALLSELECTED ( D_Dim_Pays ) )
+			RETURN DIVIDE ( _avec, _perimetre ) * 100
+		formatString: #,0.0
+		displayFolder: KPI
+		lineageTag: d427d9a8-17ca-4b1e-a5fa-d31481b3892d
+
+	column D_CountryKey
+		dataType: int64
+		isHidden
+		lineageTag: cbee2da0-dc56-4355-a6bc-a779a691db36
+		summarizeBy: none
+		sourceColumn: D_CountryKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column D_DateKey
+		dataType: int64
+		isHidden
+		lineageTag: 043e0227-6e93-445b-8df7-ebb82c6d0976
+		summarizeBy: none
+		sourceColumn: D_DateKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column D_IndicatorKey
+		dataType: int64
+		isHidden
+		lineageTag: 2630f13e-5e78-4b68-a155-e045d221e479
+		summarizeBy: none
+		sourceColumn: D_IndicatorKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column D_SourceKey
+		dataType: int64
+		isHidden
+		lineageTag: 6120d143-e9a3-4fa8-95e5-b3f81dac9adb
+		summarizeBy: none
+		sourceColumn: D_SourceKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column Valeur
+		dataType: double
+		formatString: #,0.00
+		lineageTag: fbb2be00-2758-40a8-9ee3-26e5318231fc
+		summarizeBy: none
+		sourceColumn: Valeur
+
+		annotation SummarizationSetBy = Automatic
+
+	column BorneInf
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 148928a8-6b25-4f26-b23c-d27e09cae2bc
+		summarizeBy: none
+		sourceColumn: BorneInf
+
+		annotation SummarizationSetBy = Automatic
+
+	column BorneSup
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 3ebe4a2a-34ec-4955-8229-57f2abd71724
+		summarizeBy: none
+		sourceColumn: BorneSup
+
+		annotation SummarizationSetBy = Automatic
+
+	column PopulationRef
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		lineageTag: 381d8c7d-a6c8-49d3-a87b-14504ed3600c
+		summarizeBy: none
+		sourceColumn: PopulationRef
+
+		annotation SummarizationSetBy = Automatic
+
+	partition D_Fact_SystemesSante = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(ServeurSQL, BaseDW),
+				    Donnees = Source{[Schema="dm_ss",Item="D_Fact_SystemesSante"]}[Data],
+				    SansNulls = Table.SelectRows(Donnees, each [Valeur] <> null)
+				in
+				    SansNulls
+
+	annotation PBI_ResultType = Table
+
+	annotation GHI_Etoile = D — Systèmes de santé
+
+	annotation PBI_NavigationStepName = Navigation
+

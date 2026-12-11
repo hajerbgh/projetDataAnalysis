@@ -1,0 +1,169 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.9.0/schema.json",
+  "name": "92cd4272a4425391c82d",
+  "position": {
+    "x": 20,
+    "y": 494,
+    "z": 15000,
+    "height": 190,
+    "width": 400
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "C_Dim_Pays"
+                    }
+                  },
+                  "Property": "Pays"
+                }
+              },
+              "queryRef": "C_Dim_Pays.Pays",
+              "nativeQueryRef": "Pays"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "C_Fact_Vaccination"
+                    }
+                  },
+                  "Property": "5-01 Taux de couverture vaccinale (%)"
+                }
+              },
+              "queryRef": "C_Fact_Vaccination.5-01 Taux de couverture vaccinale (%)",
+              "nativeQueryRef": "5-01 Taux de couverture vaccinale (%)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "C_Fact_Vaccination"
+                    }
+                  },
+                  "Property": "5-05 Écart à la cible (points)"
+                }
+              },
+              "queryRef": "C_Fact_Vaccination.5-05 Écart à la cible (points)",
+              "nativeQueryRef": "5-05 Écart à la cible (points)"
+            },
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "C_Fact_Vaccination"
+                    }
+                  },
+                  "Property": "5-07 Enfants zéro dose (proxy)"
+                }
+              },
+              "queryRef": "C_Fact_Vaccination.5-07 Enfants zéro dose (proxy)",
+              "nativeQueryRef": "5-07 Enfants zéro dose (proxy)"
+            }
+          ]
+        }
+      },
+      "sortDefinition": {
+        "sort": [
+          {
+            "field": {
+              "Measure": {
+                "Expression": {
+                  "SourceRef": {
+                    "Entity": "C_Fact_Vaccination"
+                  }
+                },
+                "Property": "5-01 Taux de couverture vaccinale (%)"
+              }
+            },
+            "direction": "Descending"
+          }
+        ]
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Pays les moins couverts (du plus bas au plus haut)'"
+                }
+              }
+            },
+            "fontSize": {
+              "expr": {
+                "Literal": {
+                  "Value": "11D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "border": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "color": {
+              "solid": {
+                "color": {
+                  "expr": {
+                    "Literal": {
+                      "Value": "'#ffffff'"
+                    }
+                  }
+                }
+              }
+            },
+            "radius": {
+              "expr": {
+                "Literal": {
+                  "Value": "8D"
+                }
+              }
+            }
+          }
+        }
+      ],
+      "background": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

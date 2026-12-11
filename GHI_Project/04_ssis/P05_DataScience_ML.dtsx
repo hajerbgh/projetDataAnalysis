@@ -1,0 +1,214 @@
+<?xml version="1.0"?>
+<DTS:Executable xmlns:DTS="www.microsoft.com/SqlServer/Dts"
+  DTS:refId="Package"
+  DTS:CreationDate="10/17/2026 10:00:00 PM"
+  DTS:CreationName="Microsoft.Package"
+  DTS:CreatorComputerName="GHI"
+  DTS:CreatorName="GHI\Equipe"
+  DTS:Description="Modèles de prédiction de l'espérance de vie puis chargement de dw.FactML (domaine E)"
+  DTS:DTSID="{AE20080D-5DE9-4D16-80DD-E7FE91CFE0E3}"
+  DTS:ExecutableType="Microsoft.Package"
+  DTS:LastModifiedProductVersion="15.0.2000.180"
+  DTS:LocaleID="1036"
+  DTS:ObjectName="P05_DataScience_ML"
+  DTS:PackageType="5"
+  DTS:VersionBuild="1"
+  DTS:VersionGUID="{78ABF6BF-2016-4719-B590-6F4C7C3A1E74}">
+  <DTS:Property
+    DTS:Name="PackageFormatVersion">8</DTS:Property>
+  <DTS:ConnectionManagers>
+    <DTS:ConnectionManager
+      DTS:refId="Package.ConnectionManagers[GHI_DW]"
+      DTS:CreationName="OLEDB"
+      DTS:DTSID="{B5D22F63-82CE-4A3E-AA88-262376DC1109}"
+      DTS:ObjectName="GHI_DW">
+      <DTS:PropertyExpression DTS:Name="ConnectionString">@[User::ConnStr]</DTS:PropertyExpression>
+      <DTS:ObjectData>
+        <DTS:ConnectionManager
+          DTS:ConnectionString="Data Source=localhost;Initial Catalog=GHI_DW;Provider=MSOLEDBSQL.1;Integrated Security=SSPI;Auto Translate=False;" />
+      </DTS:ObjectData>
+    </DTS:ConnectionManager>
+  </DTS:ConnectionManagers>
+  <DTS:Variables>
+    <DTS:Variable
+      DTS:CreationName=""
+      DTS:DTSID="{77F6D4D0-AF4B-498E-99F8-5DF6DC1E1592}"
+      DTS:IncludeInDebugDump="2345"
+      DTS:Namespace="User"
+      DTS:ObjectName="ConnStr">
+      <DTS:VariableValue
+        DTS:DataType="8">Data Source=localhost;Initial Catalog=GHI_DW;Provider=MSOLEDBSQL.1;Integrated Security=SSPI;Auto Translate=False;</DTS:VariableValue>
+    </DTS:Variable>
+    <DTS:Variable
+      DTS:CreationName=""
+      DTS:DTSID="{5C14413E-7BD6-4B53-B40E-3A13A29C519A}"
+      DTS:IncludeInDebugDump="2345"
+      DTS:Namespace="User"
+      DTS:ObjectName="DataRoot">
+      <DTS:VariableValue
+        DTS:DataType="8">C:\GHI\data</DTS:VariableValue>
+    </DTS:Variable>
+    <DTS:Variable
+      DTS:CreationName=""
+      DTS:DTSID="{66F2F4B5-2A2C-44C0-924F-1D4FB1FE540C}"
+      DTS:IncludeInDebugDump="2345"
+      DTS:Namespace="User"
+      DTS:ObjectName="ProjectRoot">
+      <DTS:VariableValue
+        DTS:DataType="8">C:\GHI\GHI_Project</DTS:VariableValue>
+    </DTS:Variable>
+    <DTS:Variable
+      DTS:CreationName=""
+      DTS:DTSID="{EE30D381-5201-44C7-AFD9-41032B586D39}"
+      DTS:IncludeInDebugDump="2345"
+      DTS:Namespace="User"
+      DTS:ObjectName="PythonExe">
+      <DTS:VariableValue
+        DTS:DataType="8">C:\Python312\python.exe</DTS:VariableValue>
+    </DTS:Variable>
+    <DTS:Variable
+      DTS:CreationName=""
+      DTS:DTSID="{977F6F25-822C-4408-BEA5-279781533510}"
+      DTS:IncludeInDebugDump="2345"
+      DTS:Namespace="User"
+      DTS:ObjectName="OdbcConnStr">
+      <DTS:VariableValue
+        DTS:DataType="8">Driver={ODBC Driver 17 for SQL Server};Server=localhost;Database=GHI_DW;Trusted_Connection=yes;</DTS:VariableValue>
+    </DTS:Variable>
+  </DTS:Variables>
+  <DTS:Executables>
+    <DTS:Executable
+      DTS:refId="Package\M01 Python - entrainement et evaluation"
+      DTS:CreationName="Microsoft.ExecuteProcess"
+      DTS:DelayValidation="True"
+      DTS:Description="Lance ml_life_expectancy.py (lit le DW)"
+      DTS:DTSID="{36EF4D1F-E73F-48F9-BD88-5970E8887674}"
+      DTS:ExecutableType="Microsoft.ExecuteProcess"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="M01 Python - entrainement et evaluation"
+      DTS:TaskContact="Execute Process Task;Microsoft Corporation; SQL Server 2019; © 2019 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+      DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:PropertyExpression DTS:Name="Arguments">"\"" + @[User::ProjectRoot] + "\\02_python\\ml_life_expectancy.py\" --conn \"" + @[User::OdbcConnStr] + "\" --out \"" + @[User::DataRoot] + "\\raw\""</DTS:PropertyExpression>
+      <DTS:PropertyExpression DTS:Name="Executable">@[User::PythonExe]</DTS:PropertyExpression>
+      <DTS:PropertyExpression DTS:Name="WorkingDirectory">@[User::ProjectRoot] + "\\02_python"</DTS:PropertyExpression>
+      <DTS:ObjectData>
+        <ExecuteProcessData
+          Executable="C:\Python312\python.exe"
+          WorkingDirectory="C:\GHI\GHI_Project\02_python"
+          FailTaskIfReturnCodeIsNotSuccessValue="True"
+          SuccessValue="0"
+          TimeOut="0" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable
+      DTS:refId="Package\M02 ml_models"
+      DTS:CreationName="Microsoft.ExecuteSQLTask"
+      DTS:Description="BULK INSERT ml_models.csv -&gt; stg_raw.ml_models"
+      DTS:DTSID="{55632BD0-5E90-4908-A062-21D5F6FA0ECC}"
+      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="M02 ml_models"
+      DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2019; © 2019 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+      DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:PropertyExpression DTS:Name="SqlStatementSource">"EXEC etl.usp_BulkLoad @FilePath = N'" + @[User::DataRoot] + "\\raw\\ml_models.csv', @TableName = N'stg_raw.ml_models';"</DTS:PropertyExpression>
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData
+          SQLTask:Connection="{B5D22F63-82CE-4A3E-AA88-262376DC1109}"
+          SQLTask:TimeOut="0"
+          SQLTask:SqlStatementSource="-- défini par expression" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable
+      DTS:refId="Package\M03 ml_features"
+      DTS:CreationName="Microsoft.ExecuteSQLTask"
+      DTS:Description="BULK INSERT ml_features.csv -&gt; stg_raw.ml_features"
+      DTS:DTSID="{2CB2A6EF-DFD0-459B-A5C3-FA3AC5E2C9E1}"
+      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="M03 ml_features"
+      DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2019; © 2019 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+      DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:PropertyExpression DTS:Name="SqlStatementSource">"EXEC etl.usp_BulkLoad @FilePath = N'" + @[User::DataRoot] + "\\raw\\ml_features.csv', @TableName = N'stg_raw.ml_features';"</DTS:PropertyExpression>
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData
+          SQLTask:Connection="{B5D22F63-82CE-4A3E-AA88-262376DC1109}"
+          SQLTask:TimeOut="0"
+          SQLTask:SqlStatementSource="-- défini par expression" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable
+      DTS:refId="Package\M04 ml_results"
+      DTS:CreationName="Microsoft.ExecuteSQLTask"
+      DTS:Description="BULK INSERT ml_results.csv -&gt; stg_raw.ml_results"
+      DTS:DTSID="{915FB81E-65A6-4F06-90EC-9A434EDB0BA3}"
+      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="M04 ml_results"
+      DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2019; © 2019 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+      DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:PropertyExpression DTS:Name="SqlStatementSource">"EXEC etl.usp_BulkLoad @FilePath = N'" + @[User::DataRoot] + "\\raw\\ml_results.csv', @TableName = N'stg_raw.ml_results';"</DTS:PropertyExpression>
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData
+          SQLTask:Connection="{B5D22F63-82CE-4A3E-AA88-262376DC1109}"
+          SQLTask:TimeOut="0"
+          SQLTask:SqlStatementSource="-- défini par expression" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable
+      DTS:refId="Package\M05 Fait E Profils et ML"
+      DTS:CreationName="Microsoft.ExecuteSQLTask"
+      DTS:Description="Dimensions ML + dw.FactML"
+      DTS:DTSID="{514D96A0-EB8C-4892-89E6-80DF19C4DC4A}"
+      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="M05 Fait E Profils et ML"
+      DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2019; © 2019 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+      DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData
+          SQLTask:Connection="{B5D22F63-82CE-4A3E-AA88-262376DC1109}"
+          SQLTask:TimeOut="0"
+          SQLTask:SqlStatementSource="EXEC etl.usp_Load_FactML;" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+  </DTS:Executables>
+  <DTS:PrecedenceConstraints>
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[Contrainte 1]"
+      DTS:CreationName=""
+      DTS:DTSID="{AD090C50-59B7-475C-AD60-A8B4B5C99832}"
+      DTS:From="Package\M01 Python - entrainement et evaluation"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="Contrainte 1"
+      DTS:To="Package\M02 ml_models" />
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[Contrainte 2]"
+      DTS:CreationName=""
+      DTS:DTSID="{FCDD03D5-A7C9-49B0-8AE7-BE901B71F762}"
+      DTS:From="Package\M02 ml_models"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="Contrainte 2"
+      DTS:To="Package\M03 ml_features" />
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[Contrainte 3]"
+      DTS:CreationName=""
+      DTS:DTSID="{2E4BC9A8-C264-4F61-BCD7-1103B46B4655}"
+      DTS:From="Package\M03 ml_features"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="Contrainte 3"
+      DTS:To="Package\M04 ml_results" />
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[Contrainte 4]"
+      DTS:CreationName=""
+      DTS:DTSID="{E1C5F2C9-5A0D-497A-B194-74312B72EC37}"
+      DTS:From="Package\M04 ml_results"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="Contrainte 4"
+      DTS:To="Package\M05 Fait E Profils et ML" />
+  </DTS:PrecedenceConstraints>
+</DTS:Executable>

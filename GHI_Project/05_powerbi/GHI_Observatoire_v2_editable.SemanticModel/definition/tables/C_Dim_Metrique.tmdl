@@ -1,0 +1,65 @@
+table C_Dim_Metrique
+	lineageTag: b1cd17f4-58e2-4c49-bc62-fb802c802d2f
+
+	column C_IndicatorKey
+		dataType: int64
+		isHidden
+		lineageTag: 88624c2a-9e94-4a01-bc01-8d8f43191761
+		summarizeBy: none
+		sourceColumn: C_IndicatorKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column CodeMetrique
+		dataType: string
+		lineageTag: 96ed9051-702c-4f07-92cc-782662b7517c
+		summarizeBy: none
+		sourceColumn: CodeMetrique
+
+		annotation SummarizationSetBy = Automatic
+
+	column Metrique
+		dataType: string
+		lineageTag: e7701c06-88f0-43fd-9e10-a2b5b6faf02a
+		summarizeBy: none
+		sourceColumn: Metrique
+
+		annotation SummarizationSetBy = Automatic
+
+	column Unite
+		dataType: string
+		lineageTag: 902fa26b-33a5-4a98-bf0d-15c9fdde1483
+		summarizeBy: none
+		sourceColumn: Unite
+
+		annotation SummarizationSetBy = Automatic
+
+	column FamilleMetrique
+		dataType: string
+		lineageTag: eafe5c76-fd5a-48c2-b658-62c38623df89
+		summarizeBy: none
+		sourceColumn: FamilleMetrique
+
+		annotation SummarizationSetBy = Automatic
+
+	column Periodicite
+		dataType: string
+		lineageTag: 2e83fd91-3071-43ae-8e0e-ee24dc648cef
+		summarizeBy: none
+		sourceColumn: Periodicite
+
+		annotation SummarizationSetBy = Automatic
+
+	partition C_Dim_Metrique = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(ServeurSQL, BaseDW),
+				    Donnees = Source{[Schema="dm_va",Item="C_Dim_Metrique"]}[Data]
+				in
+				    Donnees
+
+	annotation PBI_ResultType = Table
+
+	annotation GHI_Etoile = C — Vaccination
+

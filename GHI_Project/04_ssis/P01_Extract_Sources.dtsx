@@ -1,0 +1,150 @@
+<?xml version="1.0"?>
+<DTS:Executable xmlns:DTS="www.microsoft.com/SqlServer/Dts"
+  DTS:refId="Package"
+  DTS:CreationDate="10/17/2026 10:00:00 PM"
+  DTS:CreationName="Microsoft.Package"
+  DTS:CreatorComputerName="GHI"
+  DTS:CreatorName="GHI\Equipe"
+  DTS:Description="Extraction des sources (API OMS GHO, Banque mondiale, OMS COVID, OWID, FluNet) vers data\raw"
+  DTS:DTSID="{F65D55F3-84CD-44D5-A7F8-BA989DC4BFAB}"
+  DTS:ExecutableType="Microsoft.Package"
+  DTS:LastModifiedProductVersion="15.0.2000.180"
+  DTS:LocaleID="1036"
+  DTS:ObjectName="P01_Extract_Sources"
+  DTS:PackageType="5"
+  DTS:VersionBuild="1"
+  DTS:VersionGUID="{A58C1CAD-D6E2-4E44-8835-9D77BAE7A3BE}">
+  <DTS:Property
+    DTS:Name="PackageFormatVersion">8</DTS:Property>
+  <DTS:ConnectionManagers>
+    <DTS:ConnectionManager
+      DTS:refId="Package.ConnectionManagers[GHI_DW]"
+      DTS:CreationName="OLEDB"
+      DTS:DTSID="{814C494B-8BE7-47CC-9BEE-F388FEBE0AAB}"
+      DTS:ObjectName="GHI_DW">
+      <DTS:PropertyExpression DTS:Name="ConnectionString">@[User::ConnStr]</DTS:PropertyExpression>
+      <DTS:ObjectData>
+        <DTS:ConnectionManager
+          DTS:ConnectionString="Data Source=localhost;Initial Catalog=GHI_DW;Provider=MSOLEDBSQL.1;Integrated Security=SSPI;Auto Translate=False;" />
+      </DTS:ObjectData>
+    </DTS:ConnectionManager>
+  </DTS:ConnectionManagers>
+  <DTS:Variables>
+    <DTS:Variable
+      DTS:CreationName=""
+      DTS:DTSID="{8D6A33B9-EC87-4A78-9160-46928349379B}"
+      DTS:IncludeInDebugDump="2345"
+      DTS:Namespace="User"
+      DTS:ObjectName="ConnStr">
+      <DTS:VariableValue
+        DTS:DataType="8">Data Source=localhost;Initial Catalog=GHI_DW;Provider=MSOLEDBSQL.1;Integrated Security=SSPI;Auto Translate=False;</DTS:VariableValue>
+    </DTS:Variable>
+    <DTS:Variable
+      DTS:CreationName=""
+      DTS:DTSID="{827B099D-3D42-4698-A404-8B0060985617}"
+      DTS:IncludeInDebugDump="2345"
+      DTS:Namespace="User"
+      DTS:ObjectName="DataRoot">
+      <DTS:VariableValue
+        DTS:DataType="8">C:\GHI\data</DTS:VariableValue>
+    </DTS:Variable>
+    <DTS:Variable
+      DTS:CreationName=""
+      DTS:DTSID="{FB471E2D-3F16-4BB8-B002-9AADA614E15E}"
+      DTS:IncludeInDebugDump="2345"
+      DTS:Namespace="User"
+      DTS:ObjectName="ProjectRoot">
+      <DTS:VariableValue
+        DTS:DataType="8">C:\GHI\GHI_Project</DTS:VariableValue>
+    </DTS:Variable>
+    <DTS:Variable
+      DTS:CreationName=""
+      DTS:DTSID="{B3A1EB81-12C2-481D-9311-81E86F3F3A0F}"
+      DTS:IncludeInDebugDump="2345"
+      DTS:Namespace="User"
+      DTS:ObjectName="PythonExe">
+      <DTS:VariableValue
+        DTS:DataType="8">C:\Python312\python.exe</DTS:VariableValue>
+    </DTS:Variable>
+  </DTS:Variables>
+  <DTS:Executables>
+    <DTS:Executable
+      DTS:refId="Package\T00 Journal début extraction"
+      DTS:CreationName="Microsoft.ExecuteSQLTask"
+      DTS:Description="Trace dans etl.LoadLog"
+      DTS:DTSID="{06D2E208-11E2-4638-87DE-A4059755467C}"
+      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="T00 Journal début extraction"
+      DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2019; © 2019 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+      DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData
+          SQLTask:Connection="{814C494B-8BE7-47CC-9BEE-F388FEBE0AAB}"
+          SQLTask:TimeOut="0"
+          SQLTask:SqlStatementSource="EXEC etl.usp_Log N'P01_EXTRACT', N'extract_sources.py', NULL, N'DEBUT';" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable
+      DTS:refId="Package\T01 Python - extraction des sources"
+      DTS:CreationName="Microsoft.ExecuteProcess"
+      DTS:DelayValidation="True"
+      DTS:Description="Lance extract_sources.py"
+      DTS:DTSID="{5DA7E58E-5A24-43A9-A7E8-1AFCFE0F87BF}"
+      DTS:ExecutableType="Microsoft.ExecuteProcess"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="T01 Python - extraction des sources"
+      DTS:TaskContact="Execute Process Task;Microsoft Corporation; SQL Server 2019; © 2019 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+      DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:PropertyExpression DTS:Name="Arguments">"\"" + @[User::ProjectRoot] + "\\02_python\\extract_sources.py\" --out \"" + @[User::DataRoot] + "\\raw\" --catalog \"" + @[User::ProjectRoot] + "\\03_config\\indicator_catalog.csv\" --manual \"" + @[User::DataRoot] + "\\manual\""</DTS:PropertyExpression>
+      <DTS:PropertyExpression DTS:Name="Executable">@[User::PythonExe]</DTS:PropertyExpression>
+      <DTS:PropertyExpression DTS:Name="WorkingDirectory">@[User::ProjectRoot] + "\\02_python"</DTS:PropertyExpression>
+      <DTS:ObjectData>
+        <ExecuteProcessData
+          Executable="C:\Python312\python.exe"
+          WorkingDirectory="C:\GHI\GHI_Project\02_python"
+          FailTaskIfReturnCodeIsNotSuccessValue="True"
+          SuccessValue="0"
+          TimeOut="0" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable
+      DTS:refId="Package\T02 Journal fin extraction"
+      DTS:CreationName="Microsoft.ExecuteSQLTask"
+      DTS:Description="Trace dans etl.LoadLog"
+      DTS:DTSID="{501572AE-8FA8-4DAD-A605-906A8D9DF934}"
+      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="T02 Journal fin extraction"
+      DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2019; © 2019 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+      DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData
+          SQLTask:Connection="{814C494B-8BE7-47CC-9BEE-F388FEBE0AAB}"
+          SQLTask:TimeOut="0"
+          SQLTask:SqlStatementSource="EXEC etl.usp_Log N'P01_EXTRACT', N'extract_sources.py', NULL, N'OK';" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+  </DTS:Executables>
+  <DTS:PrecedenceConstraints>
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[Contrainte 1]"
+      DTS:CreationName=""
+      DTS:DTSID="{40ABC8BF-6B37-45E4-84F4-92AB5933A271}"
+      DTS:From="Package\T00 Journal début extraction"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="Contrainte 1"
+      DTS:To="Package\T01 Python - extraction des sources" />
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[Contrainte 2]"
+      DTS:CreationName=""
+      DTS:DTSID="{6F2321A7-1C3D-41DA-8C84-BB84F5DBE306}"
+      DTS:From="Package\T01 Python - extraction des sources"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="Contrainte 2"
+      DTS:To="Package\T02 Journal fin extraction" />
+  </DTS:PrecedenceConstraints>
+</DTS:Executable>

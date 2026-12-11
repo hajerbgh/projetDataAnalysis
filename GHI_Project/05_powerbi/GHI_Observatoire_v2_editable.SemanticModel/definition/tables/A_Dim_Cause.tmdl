@@ -1,0 +1,49 @@
+table A_Dim_Cause
+	lineageTag: 992266fc-bfd5-4101-ba70-f1501c377922
+
+	column A_CauseKey
+		dataType: int64
+		isHidden
+		lineageTag: 2ab50542-5a10-434d-b0ed-d3cd1b2bb5b8
+		summarizeBy: none
+		sourceColumn: A_CauseKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column CodeCause
+		dataType: string
+		lineageTag: 5eae626c-abda-47e7-b2e5-2d17fb99c9f1
+		summarizeBy: none
+		sourceColumn: CodeCause
+
+		annotation SummarizationSetBy = Automatic
+
+	column Cause
+		dataType: string
+		lineageTag: c4bbd99e-4964-4717-9497-80b217d20b8d
+		summarizeBy: none
+		sourceColumn: Cause
+
+		annotation SummarizationSetBy = Automatic
+
+	column GroupeCause
+		dataType: string
+		lineageTag: 3fab24ee-84ee-4b37-b3f9-bf1fcc14cf8c
+		summarizeBy: none
+		sourceColumn: GroupeCause
+
+		annotation SummarizationSetBy = Automatic
+
+	partition A_Dim_Cause = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(ServeurSQL, BaseDW),
+				    Donnees = Source{[Schema="dm_sa",Item="A_Dim_Cause"]}[Data]
+				in
+				    Donnees
+
+	annotation PBI_ResultType = Table
+
+	annotation GHI_Etoile = A — Santé annuelle & mortalité
+

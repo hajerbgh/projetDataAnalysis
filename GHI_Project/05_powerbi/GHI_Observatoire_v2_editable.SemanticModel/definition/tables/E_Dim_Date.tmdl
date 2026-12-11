@@ -1,0 +1,44 @@
+table E_Dim_Date
+	lineageTag: 91dc5607-c172-4ec5-bb88-0f5e52442d21
+
+	column E_DateKey
+		dataType: int64
+		isHidden
+		lineageTag: cb470291-f65c-4e6a-af39-4f2fe52da57c
+		summarizeBy: none
+		sourceColumn: E_DateKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column DateComplete
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: de3b5e88-96a7-44ee-beee-0742a9a5e196
+		summarizeBy: none
+		sourceColumn: DateComplete
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column AnneeCible
+		dataType: int64
+		lineageTag: 96d69287-6bf7-4176-a4d7-98be5b73e9ef
+		summarizeBy: none
+		sourceColumn: AnneeCible
+
+		annotation SummarizationSetBy = Automatic
+
+	partition E_Dim_Date = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(ServeurSQL, BaseDW),
+				    Donnees = Source{[Schema="dm_ml",Item="E_Dim_Date"]}[Data]
+				in
+				    Donnees
+
+	annotation PBI_ResultType = Table
+
+	annotation GHI_Etoile = E — Profils pays & prévision
+

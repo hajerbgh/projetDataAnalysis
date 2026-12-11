@@ -1,0 +1,57 @@
+table E_Dim_JeuEvaluation
+	lineageTag: 5d51c548-e458-4c90-8ccd-96b1d63cbe8d
+
+	column E_EvalSetKey
+		dataType: int64
+		isHidden
+		lineageTag: a81a78e0-9004-4b4d-a669-563425b433a7
+		summarizeBy: none
+		sourceColumn: E_EvalSetKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column CodeJeu
+		dataType: string
+		lineageTag: f029a3f0-d5dd-4c38-9242-932fea7df643
+		summarizeBy: none
+		sourceColumn: CodeJeu
+
+		annotation SummarizationSetBy = Automatic
+
+	column JeuEvaluation
+		dataType: string
+		lineageTag: b0b7582a-9f4d-4966-9e12-85a5d652a020
+		summarizeBy: none
+		sourceColumn: JeuEvaluation
+
+		annotation SummarizationSetBy = Automatic
+
+	column TypeDecoupage
+		dataType: string
+		lineageTag: e81b2ae1-7e77-4b1d-b8c1-ddc7e18b1f6b
+		summarizeBy: none
+		sourceColumn: TypeDecoupage
+
+		annotation SummarizationSetBy = Automatic
+
+	column Periode
+		dataType: string
+		lineageTag: be5db7ce-3ad1-44b4-a394-01bfef07512f
+		summarizeBy: none
+		sourceColumn: Periode
+
+		annotation SummarizationSetBy = Automatic
+
+	partition E_Dim_JeuEvaluation = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(ServeurSQL, BaseDW),
+				    Donnees = Source{[Schema="dm_ml",Item="E_Dim_JeuEvaluation"]}[Data]
+				in
+				    Donnees
+
+	annotation PBI_ResultType = Table
+
+	annotation GHI_Etoile = E — Profils pays & prévision
+

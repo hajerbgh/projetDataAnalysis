@@ -1,0 +1,65 @@
+table C_Dim_Antigene
+	lineageTag: 94f6120c-5687-4377-93de-911bae6a4a00
+
+	column C_AntigenKey
+		dataType: int64
+		isHidden
+		lineageTag: dc19db40-f2df-45f2-8a47-df462e3bcfac
+		summarizeBy: none
+		sourceColumn: C_AntigenKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column CodeAntigene
+		dataType: string
+		lineageTag: ddfeb6a7-9c78-4bd0-8358-35ef0d982ead
+		summarizeBy: none
+		sourceColumn: CodeAntigene
+
+		annotation SummarizationSetBy = Automatic
+
+	column Antigene
+		dataType: string
+		lineageTag: cf73006d-0a32-4c2a-8751-935ec7463150
+		summarizeBy: none
+		sourceColumn: Antigene
+
+		annotation SummarizationSetBy = Automatic
+
+	column Vaccin
+		dataType: string
+		lineageTag: 680a4a86-f8b3-4922-aaae-0b70ea0bd2a0
+		summarizeBy: none
+		sourceColumn: Vaccin
+
+		annotation SummarizationSetBy = Automatic
+
+	column NumeroDose
+		dataType: int64
+		lineageTag: 9569007c-d913-40e9-8d0c-1f2ee642f84c
+		summarizeBy: none
+		sourceColumn: NumeroDose
+
+		annotation SummarizationSetBy = Automatic
+
+	column CiblePct
+		dataType: double
+		lineageTag: 4f91359f-7f8b-47cc-ba68-3406ba737f55
+		summarizeBy: none
+		sourceColumn: CiblePct
+
+		annotation SummarizationSetBy = Automatic
+
+	partition C_Dim_Antigene = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(ServeurSQL, BaseDW),
+				    Donnees = Source{[Schema="dm_va",Item="C_Dim_Antigene"]}[Data]
+				in
+				    Donnees
+
+	annotation PBI_ResultType = Table
+
+	annotation GHI_Etoile = C — Vaccination
+

@@ -1,0 +1,57 @@
+table B_Dim_Maladie
+	lineageTag: 3fde8f63-f3a7-4732-9ec7-568b3f78192a
+
+	column B_DiseaseKey
+		dataType: int64
+		isHidden
+		lineageTag: 13120b5c-cab3-4695-a658-aa4d85f836bc
+		summarizeBy: none
+		sourceColumn: B_DiseaseKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column CodeMaladie
+		dataType: string
+		lineageTag: 7dc591d9-65d6-4a12-b412-be57fa061c7b
+		summarizeBy: none
+		sourceColumn: CodeMaladie
+
+		annotation SummarizationSetBy = Automatic
+
+	column Maladie
+		dataType: string
+		lineageTag: 7eab40bd-9063-421f-a359-9e24f205021e
+		summarizeBy: none
+		sourceColumn: Maladie
+
+		annotation SummarizationSetBy = Automatic
+
+	column FamilleMaladie
+		dataType: string
+		lineageTag: acc07dbc-4d06-4fad-b60b-8b6ea2be752e
+		summarizeBy: none
+		sourceColumn: FamilleMaladie
+
+		annotation SummarizationSetBy = Automatic
+
+	column Pathogene
+		dataType: string
+		lineageTag: 3107cfcc-4e9f-4625-898d-bd88e6839726
+		summarizeBy: none
+		sourceColumn: Pathogene
+
+		annotation SummarizationSetBy = Automatic
+
+	partition B_Dim_Maladie = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(ServeurSQL, BaseDW),
+				    Donnees = Source{[Schema="dm_ep",Item="B_Dim_Maladie"]}[Data]
+				in
+				    Donnees
+
+	annotation PBI_ResultType = Table
+
+	annotation GHI_Etoile = B — Épidémies
+

@@ -1,0 +1,65 @@
+table E_Dim_Pays
+	lineageTag: 1792ddb5-8bad-4ee0-affc-daa35b89202c
+
+	column E_CountryKey
+		dataType: int64
+		isHidden
+		lineageTag: 7000c77c-85d5-40e1-a085-027c17154253
+		summarizeBy: none
+		sourceColumn: E_CountryKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column ISO3
+		dataType: string
+		lineageTag: bf0b6664-a4f1-4a04-85a8-d39748e2234f
+		summarizeBy: none
+		sourceColumn: ISO3
+
+		annotation SummarizationSetBy = Automatic
+
+	column Pays
+		dataType: string
+		lineageTag: e88c2307-b80f-4bbf-b86f-8520796ff783
+		summarizeBy: none
+		sourceColumn: Pays
+
+		annotation SummarizationSetBy = Automatic
+
+	column RegionOMS
+		dataType: string
+		lineageTag: 91b18c15-ec3d-4020-911a-30d0507417d2
+		summarizeBy: none
+		sourceColumn: RegionOMS
+
+		annotation SummarizationSetBy = Automatic
+
+	column RegionBM
+		dataType: string
+		lineageTag: b22f2efe-56d6-4754-b4cb-f4cee375700e
+		summarizeBy: none
+		sourceColumn: RegionBM
+
+		annotation SummarizationSetBy = Automatic
+
+	column GroupeRevenu
+		dataType: string
+		lineageTag: 54984bf4-e033-4644-84f4-b1ab5be132d7
+		summarizeBy: none
+		sourceColumn: GroupeRevenu
+
+		annotation SummarizationSetBy = Automatic
+
+	partition E_Dim_Pays = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(ServeurSQL, BaseDW),
+				    Donnees = Source{[Schema="dm_ml",Item="E_Dim_Pays"]}[Data]
+				in
+				    Donnees
+
+	annotation PBI_ResultType = Table
+
+	annotation GHI_Etoile = E — Profils pays & prévision
+

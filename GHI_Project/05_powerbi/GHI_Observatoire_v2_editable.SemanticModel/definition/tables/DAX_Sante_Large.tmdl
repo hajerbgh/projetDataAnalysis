@@ -1,0 +1,134 @@
+table DAX_Sante_Large
+	lineageTag: 724b4159-1de1-450a-82eb-3cf0ecd26ee7
+
+	column ISO3
+		dataType: string
+		lineageTag: 6bb6559e-cda5-4193-9608-67029f7a7ae2
+		summarizeBy: none
+		sourceColumn: A_Dim_Pays[ISO3]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Pays
+		dataType: string
+		lineageTag: 2d06ba1d-6e0b-45c7-9368-9edd7fcc4608
+		summarizeBy: none
+		sourceColumn: A_Dim_Pays[Pays]
+
+		annotation SummarizationSetBy = Automatic
+
+	column RegionOMS
+		dataType: string
+		lineageTag: 30249499-8564-4d6b-8b4e-59eda25efbd1
+		summarizeBy: none
+		sourceColumn: A_Dim_Pays[RegionOMS]
+
+		annotation SummarizationSetBy = Automatic
+
+	column Annee
+		dataType: int64
+		formatString: 0
+		lineageTag: 75367335-e1a4-41df-afe5-5a6533b781ab
+		summarizeBy: sum
+		sourceColumn: A_Dim_Date[Annee]
+
+		annotation SummarizationSetBy = Automatic
+
+	column LE_BIRTH
+		dataType: double
+		lineageTag: c28052f0-c319-4e10-b2f4-a2fcc15e57b9
+		summarizeBy: sum
+		sourceColumn: [LE_BIRTH]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column HALE
+		dataType: double
+		lineageTag: b77af362-e5cf-40fe-b327-88c1e2899bfe
+		summarizeBy: sum
+		sourceColumn: [HALE]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column U5MR
+		dataType: double
+		lineageTag: 00c404d7-0572-41f5-a98f-15d4fb30428c
+		summarizeBy: sum
+		sourceColumn: [U5MR]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column ADULT_MORT
+		dataType: double
+		lineageTag: bf082d6d-ff0f-4f0c-a5ee-f8689b4543bd
+		summarizeBy: sum
+		sourceColumn: [ADULT_MORT]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column OBESITY
+		dataType: double
+		lineageTag: c964db1a-da5c-4b4d-af76-16ef48bac9ca
+		summarizeBy: sum
+		sourceColumn: [OBESITY]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column TOBACCO
+		dataType: double
+		lineageTag: bd06482e-1f40-473b-88ec-c18992694a75
+		summarizeBy: sum
+		sourceColumn: [TOBACCO]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column ALCOHOL
+		dataType: double
+		lineageTag: 3c7a9cb0-73bd-4822-8d73-ed5ba68984c3
+		summarizeBy: sum
+		sourceColumn: [ALCOHOL]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column UHC_SCI
+		dataType: double
+		lineageTag: 59ef7bbf-b8b8-4de9-ba3d-211df3374f69
+		summarizeBy: sum
+		sourceColumn: [UHC_SCI]
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition DAX_Sante_Large = calculated
+		mode: import
+		source =
+				
+				SUMMARIZECOLUMNS (
+				    A_Dim_Pays[ISO3], A_Dim_Pays[Pays], A_Dim_Pays[RegionOMS], A_Dim_Date[Annee],
+				    "LE_BIRTH",   CALCULATE ( [A Moyenne pondérée], A_Dim_Indicateur[CodeIndicateur] = "LE_BIRTH",   A_Dim_Sexe[CodeSexe] = "BTSX", A_Dim_Age[CodeAge] = "ALL" ),
+				    "HALE",       CALCULATE ( [A Moyenne pondérée], A_Dim_Indicateur[CodeIndicateur] = "HALE",       A_Dim_Sexe[CodeSexe] = "BTSX", A_Dim_Age[CodeAge] = "ALL" ),
+				    "U5MR",       CALCULATE ( [A Moyenne pondérée], A_Dim_Indicateur[CodeIndicateur] = "U5MR",       A_Dim_Sexe[CodeSexe] = "BTSX", A_Dim_Age[CodeAge] = "ALL" ),
+				    "ADULT_MORT", CALCULATE ( [A Moyenne pondérée], A_Dim_Indicateur[CodeIndicateur] = "ADULT_MORT", A_Dim_Sexe[CodeSexe] = "BTSX", A_Dim_Age[CodeAge] = "ALL" ),
+				    "OBESITY",    CALCULATE ( [A Moyenne pondérée], A_Dim_Indicateur[CodeIndicateur] = "OBESITY",    A_Dim_Sexe[CodeSexe] = "BTSX", A_Dim_Age[CodeAge] = "ALL" ),
+				    "TOBACCO",    CALCULATE ( [A Moyenne pondérée], A_Dim_Indicateur[CodeIndicateur] = "TOBACCO",    A_Dim_Sexe[CodeSexe] = "BTSX", A_Dim_Age[CodeAge] = "ALL" ),
+				    "ALCOHOL",    CALCULATE ( [A Moyenne pondérée], A_Dim_Indicateur[CodeIndicateur] = "ALCOHOL",    A_Dim_Sexe[CodeSexe] = "BTSX", A_Dim_Age[CodeAge] = "ALL" ),
+				    "UHC_SCI",    CALCULATE ( [A Moyenne pondérée], A_Dim_Indicateur[CodeIndicateur] = "UHC_SCI",    A_Dim_Sexe[CodeSexe] = "BTSX", A_Dim_Age[CodeAge] = "ALL" )
+				)
+
+	annotation PBI_Id = 0c01f5b593f6483e8712866df4263fb4
+

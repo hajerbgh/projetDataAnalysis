@@ -1,0 +1,219 @@
+<?xml version="1.0"?>
+<DTS:Executable xmlns:DTS="www.microsoft.com/SqlServer/Dts"
+  DTS:refId="Package"
+  DTS:CreationDate="10/17/2026 10:00:00 PM"
+  DTS:CreationName="Microsoft.Package"
+  DTS:CreatorComputerName="GHI"
+  DTS:CreatorName="GHI\Equipe"
+  DTS:Description="Dimensions conformes (MERGE SCD1) puis 5 faits (1 par domaine) et réconciliation"
+  DTS:DTSID="{F709B2EE-6059-4796-93CE-396B832B2A9D}"
+  DTS:ExecutableType="Microsoft.Package"
+  DTS:LastModifiedProductVersion="15.0.2000.180"
+  DTS:LocaleID="1036"
+  DTS:ObjectName="P04_Load_DW"
+  DTS:PackageType="5"
+  DTS:VersionBuild="1"
+  DTS:VersionGUID="{E77E9FBB-E38D-43B7-BD44-7D1ADDAEA097}">
+  <DTS:Property
+    DTS:Name="PackageFormatVersion">8</DTS:Property>
+  <DTS:ConnectionManagers>
+    <DTS:ConnectionManager
+      DTS:refId="Package.ConnectionManagers[GHI_DW]"
+      DTS:CreationName="OLEDB"
+      DTS:DTSID="{3C32C6E8-FEA0-484E-82C2-5581B4D16343}"
+      DTS:ObjectName="GHI_DW">
+      <DTS:PropertyExpression DTS:Name="ConnectionString">@[User::ConnStr]</DTS:PropertyExpression>
+      <DTS:ObjectData>
+        <DTS:ConnectionManager
+          DTS:ConnectionString="Data Source=localhost;Initial Catalog=GHI_DW;Provider=MSOLEDBSQL.1;Integrated Security=SSPI;Auto Translate=False;" />
+      </DTS:ObjectData>
+    </DTS:ConnectionManager>
+  </DTS:ConnectionManagers>
+  <DTS:Variables>
+    <DTS:Variable
+      DTS:CreationName=""
+      DTS:DTSID="{99E16163-B0F8-40D2-BD1A-3A1410161A6D}"
+      DTS:IncludeInDebugDump="2345"
+      DTS:Namespace="User"
+      DTS:ObjectName="ConnStr">
+      <DTS:VariableValue
+        DTS:DataType="8">Data Source=localhost;Initial Catalog=GHI_DW;Provider=MSOLEDBSQL.1;Integrated Security=SSPI;Auto Translate=False;</DTS:VariableValue>
+    </DTS:Variable>
+  </DTS:Variables>
+  <DTS:Executables>
+    <DTS:Executable
+      DTS:refId="Package\D01 Dimensions conformes"
+      DTS:CreationName="Microsoft.ExecuteSQLTask"
+      DTS:Description="Date, Pays, Source, Indicateur, Cause, Sexe, Age, Maladie, Antigene, ML"
+      DTS:DTSID="{FACC2BCC-E297-4068-B368-2AE568F80284}"
+      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="D01 Dimensions conformes"
+      DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2019; © 2019 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+      DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData
+          SQLTask:Connection="{3C32C6E8-FEA0-484E-82C2-5581B4D16343}"
+          SQLTask:TimeOut="0"
+          SQLTask:SqlStatementSource="EXEC etl.usp_Load_Dimensions;" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable
+      DTS:refId="Package\F01 Fait A Sante annuelle"
+      DTS:CreationName="Microsoft.ExecuteSQLTask"
+      DTS:Description="dw.FactSanteAnnuelle"
+      DTS:DTSID="{C56BBB81-5E10-447F-B83D-3C6695A50A52}"
+      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="F01 Fait A Sante annuelle"
+      DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2019; © 2019 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+      DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData
+          SQLTask:Connection="{3C32C6E8-FEA0-484E-82C2-5581B4D16343}"
+          SQLTask:TimeOut="0"
+          SQLTask:SqlStatementSource="EXEC etl.usp_Load_FactSanteAnnuelle;" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable
+      DTS:refId="Package\F02 Fait B Epidemies"
+      DTS:CreationName="Microsoft.ExecuteSQLTask"
+      DTS:Description="dw.FactEpidemie"
+      DTS:DTSID="{EDA65E97-ED18-4DC7-8A65-E682374C2CAB}"
+      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="F02 Fait B Epidemies"
+      DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2019; © 2019 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+      DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData
+          SQLTask:Connection="{3C32C6E8-FEA0-484E-82C2-5581B4D16343}"
+          SQLTask:TimeOut="0"
+          SQLTask:SqlStatementSource="EXEC etl.usp_Load_FactEpidemie;" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable
+      DTS:refId="Package\F03 Fait C Vaccination"
+      DTS:CreationName="Microsoft.ExecuteSQLTask"
+      DTS:Description="dw.FactVaccination"
+      DTS:DTSID="{4F1A3220-B155-4CF9-8951-9A2F5847F7A3}"
+      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="F03 Fait C Vaccination"
+      DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2019; © 2019 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+      DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData
+          SQLTask:Connection="{3C32C6E8-FEA0-484E-82C2-5581B4D16343}"
+          SQLTask:TimeOut="0"
+          SQLTask:SqlStatementSource="EXEC etl.usp_Load_FactVaccination;" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable
+      DTS:refId="Package\F04 Fait D Systemes de sante"
+      DTS:CreationName="Microsoft.ExecuteSQLTask"
+      DTS:Description="dw.FactSystemeSante"
+      DTS:DTSID="{2BA267CB-D253-4A7C-8653-30D5EFA10F78}"
+      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="F04 Fait D Systemes de sante"
+      DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2019; © 2019 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+      DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData
+          SQLTask:Connection="{3C32C6E8-FEA0-484E-82C2-5581B4D16343}"
+          SQLTask:TimeOut="0"
+          SQLTask:SqlStatementSource="EXEC etl.usp_Load_FactSystemeSante;" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable
+      DTS:refId="Package\K01 Tests de reconciliation"
+      DTS:CreationName="Microsoft.ExecuteSQLTask"
+      DTS:Description="Sommes de contrôle, bornes, volumétrie"
+      DTS:DTSID="{A0628941-CF26-4F70-B8CA-D2D4B060FB5A}"
+      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="K01 Tests de reconciliation"
+      DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2019; © 2019 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+      DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData
+          SQLTask:Connection="{3C32C6E8-FEA0-484E-82C2-5581B4D16343}"
+          SQLTask:TimeOut="0"
+          SQLTask:SqlStatementSource="EXEC etl.usp_Check_Reconciliation;" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+  </DTS:Executables>
+  <DTS:PrecedenceConstraints>
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[Contrainte 1]"
+      DTS:CreationName=""
+      DTS:DTSID="{47421558-AC51-4B49-858B-55D5D2CD0F8B}"
+      DTS:From="Package\D01 Dimensions conformes"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="Contrainte 1"
+      DTS:To="Package\F01 Fait A Sante annuelle" />
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[Contrainte 2]"
+      DTS:CreationName=""
+      DTS:DTSID="{22E43077-D1BD-44F4-8F5B-B1AFE9779F75}"
+      DTS:From="Package\F01 Fait A Sante annuelle"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="Contrainte 2"
+      DTS:To="Package\K01 Tests de reconciliation" />
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[Contrainte 3]"
+      DTS:CreationName=""
+      DTS:DTSID="{2F588170-81CA-4078-99A4-26212A478925}"
+      DTS:From="Package\D01 Dimensions conformes"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="Contrainte 3"
+      DTS:To="Package\F02 Fait B Epidemies" />
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[Contrainte 4]"
+      DTS:CreationName=""
+      DTS:DTSID="{3E7BD34A-851C-4C15-9DC0-DECD8DEBFCCF}"
+      DTS:From="Package\F02 Fait B Epidemies"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="Contrainte 4"
+      DTS:To="Package\K01 Tests de reconciliation" />
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[Contrainte 5]"
+      DTS:CreationName=""
+      DTS:DTSID="{CE2EC7F2-52D6-4183-B2F6-6C2E47B04E4E}"
+      DTS:From="Package\D01 Dimensions conformes"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="Contrainte 5"
+      DTS:To="Package\F03 Fait C Vaccination" />
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[Contrainte 6]"
+      DTS:CreationName=""
+      DTS:DTSID="{898CB60E-1631-4317-B005-15CA611F1474}"
+      DTS:From="Package\F03 Fait C Vaccination"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="Contrainte 6"
+      DTS:To="Package\K01 Tests de reconciliation" />
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[Contrainte 7]"
+      DTS:CreationName=""
+      DTS:DTSID="{32631467-A184-4811-A8B7-D80009DBDD6A}"
+      DTS:From="Package\D01 Dimensions conformes"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="Contrainte 7"
+      DTS:To="Package\F04 Fait D Systemes de sante" />
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[Contrainte 8]"
+      DTS:CreationName=""
+      DTS:DTSID="{1F7432DA-6635-4A92-96D6-D66081ECE302}"
+      DTS:From="Package\F04 Fait D Systemes de sante"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="Contrainte 8"
+      DTS:To="Package\K01 Tests de reconciliation" />
+  </DTS:PrecedenceConstraints>
+</DTS:Executable>

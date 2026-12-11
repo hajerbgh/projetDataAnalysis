@@ -1,0 +1,18 @@
+FeatureCode,FeatureName,FeatureFamily,Unit,Definition,FeatureSet
+LOG_GDP_PC_PPP,PIB/hab. PPA (log),Socio-économique,log($ PPA),PIB/hab. PPA (log),A
+CHE_GDP,Dépenses de santé (% PIB),Financement,%,Dépenses de santé (% PIB),A
+LOG_CHE_PC,Dépenses de santé par habitant (log),Financement,log(US$),Dépenses de santé par habitant (log),A
+OOP_CHE,Paiements directs (% dépenses de santé),Financement,%,Paiements directs (% dépenses de santé),A
+UHC_SCI,Indice de couverture des services,Couverture,0-100,Indice de couverture des services,A
+PHYS,Médecins pour 1 000 hab.,Ressources humaines,‰,Médecins pour 1 000 hab.,A
+NURSES,Infirmiers/sages-femmes pour 1 000 hab.,Ressources humaines,‰,Infirmiers/sages-femmes pour 1 000 hab.,A
+BEDS,Lits pour 1 000 hab.,Ressources matérielles,‰,Lits pour 1 000 hab.,A
+COV_DTP3,Couverture DTC3,Vaccination,%,Couverture DTC3,A
+COV_MCV1,Couverture rougeole 1re dose,Vaccination,%,Couverture rougeole 1re dose,A
+TOBACCO,Prévalence du tabagisme,Facteurs de risque,%,Prévalence du tabagisme,A
+ALCOHOL,Alcool pur par habitant,Facteurs de risque,litres,Alcool pur par habitant,A
+OBESITY,Prévalence de l'obésité,Facteurs de risque,%,Prévalence de l'obésité,A
+U5MR,Mortalité < 5 ans (proxy),Proxy de mortalité,‰,Mortalité < 5 ans (proxy) — variable circulaire (jeu B uniquement),B
+IMR,Mortalité infantile (proxy),Proxy de mortalité,‰,Mortalité infantile (proxy) — variable circulaire (jeu B uniquement),B
+ADULT_MORT,Mortalité adulte (proxy),Proxy de mortalité,‰,Mortalité adulte (proxy) — variable circulaire (jeu B uniquement),B
+NCD_PREM,Décès prématuré MNT (proxy),Proxy de mortalité,%,Décès prématuré MNT (proxy) — variable circulaire (jeu B uniquement),B

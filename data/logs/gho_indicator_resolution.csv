@@ -1,0 +1,23 @@
+LogicalCode,CodeCatalogue,CodeUtilise,NomOMS,Statut
+LE_BIRTH,WHOSIS_000001,WHOSIS_000001,Life expectancy at birth (years),OK 13320
+HALE,WHOSIS_000002,WHOSIS_000002,Healthy life expectancy (HALE) at birth (years),OK 13320
+U5MR,MDG_0000000007,MDG_0000000007,Under-five mortality rate (probability of dying by age 5 per 1000 live births),OK 39550
+ADULT_MORT,WHOSIS_000004,WHOSIS_000004,Adult mortality rate (probability of dying between 15 and 60 years per 1000 population),OK 13320
+NCD_PREM,NCDMORT3070,NCDMORT3070,"Probability (%) of dying between age 30 and exact age 70 from any of cardiovascular disease, cancer, diabetes, or chronic respiratory disease",OK 13320
+SUICIDE_RATE,MH_12,MH_12,Age-standardized suicide rates (per 100 000 population),OK 13320
+TOBACCO,M_Est_tob_curr_std,M_Est_tob_curr_std,Estimate of current tobacco use prevalence (%) (age-standardized),OK 5511
+OBESITY,NCD_BMI_30A,NCD_BMI_30A,"Obesity among adults, BMI ≥ 30 kg/m2 (age-standardized estimate) (%)",OK 20895
+ALCOHOL,SA_0000001688,SA_0000001688,"Alcohol, total per capita (15+) consumption (in litres of pure alcohol) (SDG Indicator 3.5.2), three-year average",OK 5175
+GLUCOSE,NCD_GLUC_04,NCD_GLUC_04,Raised fasting blood glucose (>=7.0 mmol/L) (age-standardized estimate),OK 14625
+UHC_SCI,UHC_INDEX_REPORTED,UHC_INDEX_REPORTED,UHC Service Coverage Index (SDG 3.8.1),OK 4680
+DEV_CT,,DEVICES09,Total density per million population: Computed tomography units,OK 322
+DEV_MRI,DEVICES08,DEVICES08,Total density per million population: Magnetic Resonance Imaging,OK 315
+DEV_RT,,DEVICES22,Total density per million population: Radiotherapy units,OK 481
+DEV_PET,,DEVICES10,Total density per million population: Positron Emission tomography,OK 274
+DEV_GAMMA,,DEVICES11,Total density per million population: Gamma camera or Nuclear medicine,OK 277
+DEV_MAMMO,,DEVICES23,Total density per million females aged from 50 to 69 years old: Mammography units,OK 291
+COV_DTP1,,VACCINECOVERAGE_DTP1,Diphtheria tetanus toxoid and pertussis first-dose (DTP1) immunization coverage among 1-year-olds (%) (WUENIC),OK 5051
+COV_DTP3,WHS4_100,WHS4_100,Diphtheria tetanus toxoid and pertussis third-dose  (DTP3) immunization coverage among 1-year-olds (%) (WUENIC),OK 5051
+COV_MCV1,WHS8_110,WHS8_110,Measles-containing-vaccine first-dose (MCV1) immunization coverage among 1-year-olds (%) (WUENIC),OK 5051
+COV_MCV2,MCV2,MCV2,Measles-containing-vaccine second-dose (MCV2) immunization coverage by the locally recommended age (%) (WUENIC),OK 5051
+MEASLES_CASES,WHS3_62,WHS3_62,Measles - number of reported cases,OK 7252

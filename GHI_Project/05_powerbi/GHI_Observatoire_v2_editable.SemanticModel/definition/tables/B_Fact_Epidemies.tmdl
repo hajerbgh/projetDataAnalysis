@@ -1,0 +1,228 @@
+table B_Fact_Epidemies
+	lineageTag: f3f2515a-5a65-436d-9411-e4a1251758c8
+
+	measure 'B Somme valeur' = SUM ( B_Fact_Epidemies[Valeur] )
+		formatString: #,0.0
+		isHidden
+		displayFolder: _Base
+		lineageTag: 741812a8-744b-4f56-aa6d-e79603e4e08d
+
+	measure '4-01 Nouveaux cas / détections (hebdo)' = CALCULATE ( [B Somme valeur], B_Dim_Metrique[FamilleMetrique] = "Cas", B_Dim_Metrique[Periodicite] = "Hebdomadaire" )
+		formatString: #,0
+		displayFolder: KPI
+		lineageTag: be172f5d-cb68-42fc-b270-c891f4101db2
+
+	measure '4-01b Cas de rougeole déclarés (annuels)' = CALCULATE ( [B Somme valeur], B_Dim_Metrique[CodeMetrique] = "MEASLES_CASES" )
+		formatString: #,0
+		displayFolder: KPI
+		lineageTag: 9714378a-28b3-4993-abb3-d43eb3f3391e
+
+	measure '4-02 Décès déclarés COVID-19' = CALCULATE ( [B Somme valeur], B_Dim_Metrique[CodeMetrique] = "COVID_NEW_DEATHS" )
+		formatString: #,0
+		displayFolder: KPI
+		lineageTag: 03058063-a12e-4853-87c1-48a4f6678a7b
+
+	measure '4-03 Taux d''incidence (/100 000)' =
+			VAR _t =
+			    ADDCOLUMNS (
+			        VALUES ( B_Dim_Pays[ISO3] ),
+			        "@n", CALCULATE ( [B Somme valeur], B_Dim_Metrique[CodeMetrique] IN { "COVID_NEW_CASES", "MEASLES_CASES" } ),
+			        "@p", CALCULATE ( MAX ( B_Fact_Epidemies[PopulationRef] ), B_Dim_Metrique[CodeMetrique] IN { "COVID_NEW_CASES", "MEASLES_CASES" } )
+			    )
+			VAR _ok = FILTER ( _t, NOT ISBLANK ( [@n] ) && [@p] > 0 )
+			RETURN DIVIDE ( SUMX ( _ok, [@n] ), SUMX ( _ok, [@p] ) ) * 100000
+		formatString: #,0.0
+		displayFolder: KPI
+		lineageTag: 1b3e1e05-f30f-464b-971a-0eee1f63316e
+
+	measure '4-04 Taux de mortalité épidémique (/100 000)' =
+			VAR _t =
+			    ADDCOLUMNS (
+			        VALUES ( B_Dim_Pays[ISO3] ),
+			        "@n", CALCULATE ( [B Somme valeur], B_Dim_Metrique[CodeMetrique] IN { "COVID_NEW_DEATHS" } ),
+			        "@p", CALCULATE ( MAX ( B_Fact_Epidemies[PopulationRef] ), B_Dim_Metrique[CodeMetrique] IN { "COVID_NEW_DEATHS" } )
+			    )
+			VAR _ok = FILTER ( _t, NOT ISBLANK ( [@n] ) && [@p] > 0 )
+			RETURN DIVIDE ( SUMX ( _ok, [@n] ), SUMX ( _ok, [@p] ) ) * 100000
+		formatString: #,0.0
+		displayFolder: KPI
+		lineageTag: 99d1c127-c3bc-4c96-be6a-ef66e1bc648e
+
+	measure '4-05 Taux de positivité influenza (%)' =
+			VAR _t =
+			    FILTER (
+			        ADDCOLUMNS (
+			            SUMMARIZE ( B_Fact_Epidemies, B_Dim_Pays[ISO3], B_Dim_Date[DateComplete] ),
+			            "@pos", CALCULATE ( [B Somme valeur], B_Dim_Metrique[CodeMetrique] = "FLU_POS_ALL" ),
+			            "@n", CALCULATE ( [B Somme valeur], B_Dim_Metrique[CodeMetrique] = "FLU_SPEC_PROCESSED" )
+			        ),
+			        [@n] > 0
+			    )
+			RETURN DIVIDE ( SUMX ( _t, [@pos] ), SUMX ( _t, [@n] ) ) * 100
+		formatString: #,0.0
+		displayFolder: KPI
+		lineageTag: 56e5b3ea-3912-452e-9664-31aa91ff3f75
+
+	measure '4-06 Moyenne mobile 4 semaines' =
+			VAR _d = MAX ( B_Dim_Date[DateComplete] )
+			RETURN
+			    CALCULATE (
+			        AVERAGEX ( VALUES ( B_Dim_Date[DateComplete] ), [4-01 Nouveaux cas / détections (hebdo)] ),
+			        REMOVEFILTERS ( B_Dim_Date ),
+			        B_Dim_Date[DateComplete] > _d - 28,
+			        B_Dim_Date[DateComplete] <= _d
+			    )
+		formatString: #,0.0
+		displayFolder: KPI
+		lineageTag: ad0e81f2-b88b-4459-a51d-aea66baca37d
+
+	measure '4-07 Taux de croissance hebdomadaire (%)' =
+			VAR _d = MAX ( B_Dim_Date[DateComplete] )
+			VAR _now = [4-06 Moyenne mobile 4 semaines]
+			VAR _prev = CALCULATE ( [4-06 Moyenne mobile 4 semaines], REMOVEFILTERS ( B_Dim_Date ), B_Dim_Date[DateComplete] = _d - 7 )
+			RETURN IF ( NOT ISBLANK ( _prev ) && _prev <> 0, DIVIDE ( _now - _prev, _prev ) * 100 )
+		formatString: +#,0.0;-#,0.0;0
+		displayFolder: KPI
+		lineageTag: 0d594034-4b6c-42c2-b581-8233dcc87c7d
+
+	measure '4-08 Pic épidémique (moyenne mobile max)' = MAXX ( VALUES ( B_Dim_Date[DateComplete] ), [4-06 Moyenne mobile 4 semaines] )
+		formatString: #,0.0
+		displayFolder: KPI
+		lineageTag: 84b09ec3-2f0d-4758-9ab0-fc8ffc4c51cf
+
+	measure '4-08b Date du pic' =
+			VAR _pic = [4-08 Pic épidémique (moyenne mobile max)]
+			RETURN MINX ( FILTER ( VALUES ( B_Dim_Date[DateComplete] ), [4-06 Moyenne mobile 4 semaines] = _pic ), B_Dim_Date[DateComplete] )
+		formatString: dd/mm/yyyy
+		displayFolder: KPI
+		lineageTag: a5ad9a90-32bc-45bb-af3c-8fa3a4bc7f56
+
+	measure '4-09 Amplitude de la vague' =
+			-- pic de la période sélectionnée - niveau de base (médiane des 4 semaines précédant la période)
+			VAR _d0 = MIN ( B_Dim_Date[DateComplete] )
+			VAR _base =
+			    CALCULATE (
+			        MEDIANX ( VALUES ( B_Dim_Date[DateComplete] ), [4-01 Nouveaux cas / détections (hebdo)] ),
+			        REMOVEFILTERS ( B_Dim_Date ),
+			        B_Dim_Date[DateComplete] >= _d0 - 28,
+			        B_Dim_Date[DateComplete] < _d0
+			    )
+			RETURN [4-08 Pic épidémique (moyenne mobile max)] - COALESCE ( _base, 0 )
+		formatString: #,0.0
+		displayFolder: KPI
+		lineageTag: edb43df5-dedf-4a22-999c-6c76ea298a09
+
+	measure 'Seuil d''activité épidémique' =
+			-- semaine active si moyenne mobile >= 25 % du pic de la période (paramètre modifiable)
+			0.25 * [4-08 Pic épidémique (moyenne mobile max)]
+		formatString: #,0.0
+		displayFolder: Paramètres
+		lineageTag: 94524097-5869-4bf5-866a-0d09b11792f9
+
+	measure '4-11 Semaines avec activité épidémique' =
+			VAR _s = [Seuil d'activité épidémique]
+			RETURN
+			    COUNTROWS (
+			        FILTER ( VALUES ( B_Dim_Date[DateComplete] ),
+			            VAR _mm = [4-06 Moyenne mobile 4 semaines] RETURN NOT ISBLANK ( _mm ) && _mm >= _s && _s > 0 )
+			    )
+		formatString: #,0
+		displayFolder: KPI
+		lineageTag: 848e650a-bc35-41b9-859f-ccf1dfc6587f
+
+	measure '4-10 Durée de la vague (semaines)' =
+			VAR _s = [Seuil d'activité épidémique]
+			VAR _actives =
+			    FILTER ( VALUES ( B_Dim_Date[DateComplete] ),
+			        VAR _mm = [4-06 Moyenne mobile 4 semaines] RETURN NOT ISBLANK ( _mm ) && _mm >= _s && _s > 0 )
+			VAR _deb = MINX ( _actives, B_Dim_Date[DateComplete] )
+			VAR _fin = MAXX ( _actives, B_Dim_Date[DateComplete] )
+			RETURN IF ( NOT ISBLANK ( _deb ), INT ( ( _fin - _deb ) / 7 ) + 1 )
+		formatString: #,0
+		displayFolder: KPI
+		lineageTag: fae0ecdf-b2be-4b17-94da-64cf4517a747
+
+	measure '4-12 Pays touchés' = COUNTROWS ( FILTER ( VALUES ( B_Dim_Pays[ISO3] ), [4-01 Nouveaux cas / détections (hebdo)] > 0 ) )
+		formatString: #,0
+		displayFolder: KPI
+		lineageTag: 9a75cb8d-817c-43a4-a3d3-16872a881371
+
+	column B_CountryKey
+		dataType: int64
+		isHidden
+		lineageTag: c53eac44-7d75-43b4-8df1-d7b05489a9d4
+		summarizeBy: none
+		sourceColumn: B_CountryKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column B_DateKey
+		dataType: int64
+		isHidden
+		lineageTag: be9cb0d8-5f88-4884-b864-ca16b6254816
+		summarizeBy: none
+		sourceColumn: B_DateKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column B_DiseaseKey
+		dataType: int64
+		isHidden
+		lineageTag: 384bd1f8-4ace-4521-84e9-1e7e6c27cc8e
+		summarizeBy: none
+		sourceColumn: B_DiseaseKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column B_IndicatorKey
+		dataType: int64
+		isHidden
+		lineageTag: d0933482-558f-4f5d-bf8d-5fda80fb3ddc
+		summarizeBy: none
+		sourceColumn: B_IndicatorKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column B_SourceKey
+		dataType: int64
+		isHidden
+		lineageTag: a012767b-9165-430a-8d1e-17c3e624af93
+		summarizeBy: none
+		sourceColumn: B_SourceKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column Valeur
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 96d12d95-e867-4012-935d-75d1de311255
+		summarizeBy: none
+		sourceColumn: Valeur
+
+		annotation SummarizationSetBy = Automatic
+
+	column PopulationRef
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		lineageTag: d58a2d65-553c-4365-8da6-494f0ce944d5
+		summarizeBy: none
+		sourceColumn: PopulationRef
+
+		annotation SummarizationSetBy = Automatic
+
+	partition B_Fact_Epidemies = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(ServeurSQL, BaseDW),
+				    Donnees = Source{[Schema="dm_ep",Item="B_Fact_Epidemies"]}[Data]
+				in
+				    Donnees
+
+	annotation PBI_ResultType = Table
+
+	annotation GHI_Etoile = B — Épidémies
+
+	annotation PBI_NavigationStepName = Navigation
+

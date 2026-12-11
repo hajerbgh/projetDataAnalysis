@@ -1,0 +1,106 @@
+2026-10-18 16:35:24,581 INFO    === Extraction GHI -> C:\GHI\data\raw
+2026-10-18 16:35:24,584 INFO    Catalogue : 62 indicateurs
+2026-10-18 16:35:25,424 INFO      -> gho_countries.csv : 234 lignes
+2026-10-18 16:35:25,704 INFO      -> wb_countries.csv : 296 lignes
+2026-10-18 16:35:31,273 INFO    GHO LE_BIRTH       <- WHOSIS_000001           13320 lignes  (Life expectancy at birth (years))
+2026-10-18 16:35:36,293 INFO    GHO HALE           <- WHOSIS_000002           13320 lignes  (Healthy life expectancy (HALE) at birth (years))
+2026-10-18 16:35:58,901 INFO    GHO U5MR           <- MDG_0000000007          39550 lignes  (Under-five mortality rate (probability of dying by age 5 per 1000 live births))
+2026-10-18 16:36:04,806 INFO    GHO ADULT_MORT     <- WHOSIS_000004           13320 lignes  (Adult mortality rate (probability of dying between 15 and 60 years per 1000 population))
+2026-10-18 16:36:10,891 INFO    GHO NCD_PREM       <- NCDMORT3070             13320 lignes  (Probability (%) of dying between age 30 and exact age 70 from any of cardiovascular disease, cancer, diabetes, or chronic respiratory disease)
+2026-10-18 16:36:19,206 INFO    GHO SUICIDE_RATE   <- MH_12                   13320 lignes  (Age-standardized suicide rates (per 100 000 population))
+2026-10-18 16:36:22,016 INFO    GHO TOBACCO        <- M_Est_tob_curr_std       5511 lignes  (Estimate of current tobacco use prevalence (%) (age-standardized))
+2026-10-18 16:36:31,690 INFO    GHO OBESITY        <- NCD_BMI_30A             20895 lignes  (Obesity among adults, BMI ≥ 30 kg/m2 (age-standardized estimate) (%))
+2026-10-18 16:36:34,191 INFO    GHO ALCOHOL        <- SA_0000001688            5175 lignes  (Alcohol, total per capita (15+) consumption (in litres of pure alcohol) (SDG Indicator 3.5.2), three-year average)
+2026-10-18 16:36:41,396 INFO    GHO GLUCOSE        <- NCD_GLUC_04             14625 lignes  (Raised fasting blood glucose (>=7.0 mmol/L) (age-standardized estimate))
+2026-10-18 16:36:43,804 INFO    GHO UHC_SCI        <- UHC_INDEX_REPORTED       4680 lignes  (UHC Service Coverage Index (SDG 3.8.1))
+2026-10-18 16:36:44,669 INFO    GHO DEV_CT         <- DEVICES09                 322 lignes  (Total density per million population: Computed tomography units)
+2026-10-18 16:36:45,537 INFO    GHO DEV_MRI        <- DEVICES08                 315 lignes  (Total density per million population: Magnetic Resonance Imaging)
+2026-10-18 16:36:46,448 INFO    GHO DEV_RT         <- DEVICES22                 481 lignes  (Total density per million population: Radiotherapy units)
+2026-10-18 16:36:47,517 INFO    GHO DEV_PET        <- DEVICES10                 274 lignes  (Total density per million population: Positron Emission tomography)
+2026-10-18 16:36:49,139 INFO    GHO DEV_GAMMA      <- DEVICES11                 277 lignes  (Total density per million population: Gamma camera or Nuclear medicine)
+2026-10-18 16:36:52,145 INFO    GHO DEV_MAMMO      <- DEVICES23                 291 lignes  (Total density per million females aged from 50 to 69 years old: Mammography units)
+2026-10-18 16:36:56,128 INFO    GHO COV_DTP1       <- VACCINECOVERAGE_DTP1     5051 lignes  (Diphtheria tetanus toxoid and pertussis first-dose (DTP1) immunization coverage among 1-year-olds (%) (WUENIC))
+2026-10-18 16:36:58,970 INFO    GHO COV_DTP3       <- WHS4_100                 5051 lignes  (Diphtheria tetanus toxoid and pertussis third-dose  (DTP3) immunization coverage among 1-year-olds (%) (WUENIC))
+2026-10-18 16:37:01,196 INFO    GHO COV_MCV1       <- WHS8_110                 5051 lignes  (Measles-containing-vaccine first-dose (MCV1) immunization coverage among 1-year-olds (%) (WUENIC))
+2026-10-18 16:37:03,293 INFO    GHO COV_MCV2       <- MCV2                     5051 lignes  (Measles-containing-vaccine second-dose (MCV2) immunization coverage by the locally recommended age (%) (WUENIC))
+2026-10-18 16:37:07,457 INFO    GHO MEASLES_CASES  <- WHS3_62                  7252 lignes  (Measles - number of reported cases)
+2026-10-18 16:37:09,210 INFO      -> gho_values.csv : 186452 lignes
+2026-10-18 16:37:09,210 INFO      -> gho_indicator_resolution.csv : 22 lignes
+2026-10-18 16:37:15,455 INFO    WB  POP            <- SP.POP.TOTL              9396 lignes
+2026-10-18 16:37:16,397 INFO    WB  CDR            <- SP.DYN.CDRT.IN           9135 lignes
+2026-10-18 16:37:17,377 INFO    WB  CBR            <- SP.DYN.CBRT.IN           9135 lignes
+2026-10-18 16:37:18,686 INFO    WB  IMR            <- SP.DYN.IMRT.IN           8400 lignes
+2026-10-18 16:37:19,649 INFO    WB  CHE_GDP        <- SH.XPD.CHEX.GD.ZS        5620 lignes
+2026-10-18 16:37:20,506 INFO    WB  CHE_PC         <- SH.XPD.CHEX.PC.CD        5617 lignes
+2026-10-18 16:37:22,021 INFO    WB  OOP_CHE        <- SH.XPD.OOPC.CH.ZS        5620 lignes
+2026-10-18 16:37:22,952 INFO    WB  GDP_PC_PPP     <- NY.GDP.PCAP.PP.KD        8561 lignes
+2026-10-18 16:37:23,820 INFO    WB  BEDS           <- SH.MED.BEDS.ZS           4564 lignes
+2026-10-18 16:38:21,295 INFO    WB  PHYS           <- SH.MED.PHYS.ZS           4037 lignes
+2026-10-18 16:38:22,363 INFO    WB  NURSES         <- SH.MED.NUMW.P3           3536 lignes
+2026-10-18 16:38:22,672 INFO      -> wb_values.csv : 73621 lignes
+2026-10-18 16:38:22,690 INFO      téléchargement https://srhdpeuwpubsa.blob.core.windows.net/whdh/COVID/WHO-COVID-19-global-data.csv
+2026-10-18 16:38:30,757 INFO      -> who_covid.csv : 84480 lignes
+2026-10-18 16:38:30,757 INFO      téléchargement https://catalog.ourworldindata.org/garden/covid/latest/compact/compact.csv
+2026-10-18 16:39:52,635 INFO      -> owid_vacc.csv : 84233 lignes
+2026-10-18 16:39:52,635 INFO      téléchargement https://xmart-api-public.who.int/FLUMART/VIW_FNT?$format=csv
+2026-10-18 16:40:11,025 INFO      -> flunet.csv : 189518 lignes
+2026-10-18 16:40:11,060 WARNING GHE : fichier manuel ghe_deaths.csv absent -> mortalité par cause vide (optionnel)
+2026-10-18 16:40:11,074 INFO      -> ghe_deaths.csv : 0 lignes
+2026-10-18 16:40:11,074 INFO      -> sources_manifest.csv : 8 lignes
+2026-10-18 16:40:11,074 INFO    === Extraction terminée
+2026-10-18 16:41:22,814 INFO    === Extraction GHI -> C:\GHI\data\raw
+2026-10-18 16:41:22,816 INFO    Catalogue : 62 indicateurs
+2026-10-18 16:41:23,184 INFO      -> gho_countries.csv : 234 lignes
+2026-10-18 16:41:23,442 INFO      -> wb_countries.csv : 296 lignes
+2026-10-18 16:41:27,375 INFO    GHO LE_BIRTH       <- WHOSIS_000001           13320 lignes  (Life expectancy at birth (years))
+2026-10-18 16:41:31,505 INFO    GHO HALE           <- WHOSIS_000002           13320 lignes  (Healthy life expectancy (HALE) at birth (years))
+2026-10-18 16:49:13,279 INFO    === Extraction GHI -> C:\GHI\data\raw
+2026-10-18 16:49:13,279 INFO    Catalogue : 62 indicateurs
+2026-10-18 16:49:13,731 INFO      -> gho_countries.csv : 234 lignes
+2026-10-18 16:49:14,024 INFO      -> wb_countries.csv : 296 lignes
+2026-10-18 16:49:17,939 INFO    GHO LE_BIRTH       <- WHOSIS_000001           13320 lignes  (Life expectancy at birth (years))
+2026-10-18 16:49:22,066 INFO    GHO HALE           <- WHOSIS_000002           13320 lignes  (Healthy life expectancy (HALE) at birth (years))
+2026-10-18 16:49:47,822 INFO    GHO U5MR           <- MDG_0000000007          39550 lignes  (Under-five mortality rate (probability of dying by age 5 per 1000 live births))
+2026-10-18 16:49:54,294 INFO    GHO ADULT_MORT     <- WHOSIS_000004           13320 lignes  (Adult mortality rate (probability of dying between 15 and 60 years per 1000 population))
+2026-10-18 16:49:58,566 INFO    GHO NCD_PREM       <- NCDMORT3070             13320 lignes  (Probability (%) of dying between age 30 and exact age 70 from any of cardiovascular disease, cancer, diabetes, or chronic respiratory disease)
+2026-10-18 16:50:02,816 INFO    GHO SUICIDE_RATE   <- MH_12                   13320 lignes  (Age-standardized suicide rates (per 100 000 population))
+2026-10-18 16:50:05,270 INFO    GHO TOBACCO        <- M_Est_tob_curr_std       5511 lignes  (Estimate of current tobacco use prevalence (%) (age-standardized))
+2026-10-18 16:50:14,316 INFO    GHO OBESITY        <- NCD_BMI_30A             20895 lignes  (Obesity among adults, BMI ≥ 30 kg/m2 (age-standardized estimate) (%))
+2026-10-18 16:50:16,487 INFO    GHO ALCOHOL        <- SA_0000001688            5175 lignes  (Alcohol, total per capita (15+) consumption (in litres of pure alcohol) (SDG Indicator 3.5.2), three-year average)
+2026-10-18 16:50:23,007 INFO    GHO GLUCOSE        <- NCD_GLUC_04             14625 lignes  (Raised fasting blood glucose (>=7.0 mmol/L) (age-standardized estimate))
+2026-10-18 16:50:24,789 INFO    GHO UHC_SCI        <- UHC_INDEX_REPORTED       4680 lignes  (UHC Service Coverage Index (SDG 3.8.1))
+2026-10-18 16:50:25,368 INFO    GHO DEV_CT         <- DEVICES09                 322 lignes  (Total density per million population: Computed tomography units)
+2026-10-18 16:50:25,930 INFO    GHO DEV_MRI        <- DEVICES08                 315 lignes  (Total density per million population: Magnetic Resonance Imaging)
+2026-10-18 16:50:26,541 INFO    GHO DEV_RT         <- DEVICES22                 481 lignes  (Total density per million population: Radiotherapy units)
+2026-10-18 16:50:27,151 INFO    GHO DEV_PET        <- DEVICES10                 274 lignes  (Total density per million population: Positron Emission tomography)
+2026-10-18 16:50:27,702 INFO    GHO DEV_GAMMA      <- DEVICES11                 277 lignes  (Total density per million population: Gamma camera or Nuclear medicine)
+2026-10-18 16:50:28,309 INFO    GHO DEV_MAMMO      <- DEVICES23                 291 lignes  (Total density per million females aged from 50 to 69 years old: Mammography units)
+2026-10-18 16:50:30,328 INFO    GHO COV_DTP1       <- VACCINECOVERAGE_DTP1     5051 lignes  (Diphtheria tetanus toxoid and pertussis first-dose (DTP1) immunization coverage among 1-year-olds (%) (WUENIC))
+2026-10-18 16:50:32,127 INFO    GHO COV_DTP3       <- WHS4_100                 5051 lignes  (Diphtheria tetanus toxoid and pertussis third-dose  (DTP3) immunization coverage among 1-year-olds (%) (WUENIC))
+2026-10-18 16:50:33,926 INFO    GHO COV_MCV1       <- WHS8_110                 5051 lignes  (Measles-containing-vaccine first-dose (MCV1) immunization coverage among 1-year-olds (%) (WUENIC))
+2026-10-18 16:50:35,709 INFO    GHO COV_MCV2       <- MCV2                     5051 lignes  (Measles-containing-vaccine second-dose (MCV2) immunization coverage by the locally recommended age (%) (WUENIC))
+2026-10-18 16:50:39,159 INFO    GHO MEASLES_CASES  <- WHS3_62                  7252 lignes  (Measles - number of reported cases)
+2026-10-18 16:50:41,089 INFO      -> gho_values.csv : 186452 lignes
+2026-10-18 16:50:41,089 INFO      -> gho_indicator_resolution.csv : 22 lignes
+2026-10-18 16:50:41,362 INFO    WB  POP            <- SP.POP.TOTL              9396 lignes
+2026-10-18 16:50:41,596 INFO    WB  CDR            <- SP.DYN.CDRT.IN           9135 lignes
+2026-10-18 16:50:41,793 INFO    WB  CBR            <- SP.DYN.CBRT.IN           9135 lignes
+2026-10-18 16:50:41,967 INFO    WB  IMR            <- SP.DYN.IMRT.IN           8400 lignes
+2026-10-18 16:50:42,121 INFO    WB  CHE_GDP        <- SH.XPD.CHEX.GD.ZS        5620 lignes
+2026-10-18 16:50:42,341 INFO    WB  CHE_PC         <- SH.XPD.CHEX.PC.CD        5617 lignes
+2026-10-18 16:50:42,529 INFO    WB  OOP_CHE        <- SH.XPD.OOPC.CH.ZS        5620 lignes
+2026-10-18 16:50:42,766 INFO    WB  GDP_PC_PPP     <- NY.GDP.PCAP.PP.KD        8561 lignes
+2026-10-18 16:50:42,944 INFO    WB  BEDS           <- SH.MED.BEDS.ZS           4564 lignes
+2026-10-18 16:50:43,114 INFO    WB  PHYS           <- SH.MED.PHYS.ZS           4037 lignes
+2026-10-18 16:50:43,251 INFO    WB  NURSES         <- SH.MED.NUMW.P3           3536 lignes
+2026-10-18 16:50:43,544 INFO      -> wb_values.csv : 73621 lignes
+2026-10-18 16:50:43,566 INFO      téléchargement https://srhdpeuwpubsa.blob.core.windows.net/whdh/COVID/WHO-COVID-19-global-data.csv
+2026-10-18 16:50:47,224 INFO      -> who_covid.csv : 84480 lignes
+2026-10-18 16:50:47,224 INFO      téléchargement https://catalog.ourworldindata.org/garden/covid/latest/compact/compact.csv
+2026-10-18 16:52:08,361 INFO      -> owid_vacc.csv : 84233 lignes
+2026-10-18 16:52:08,361 INFO      téléchargement https://xmart-api-public.who.int/FLUMART/VIW_FNT?$format=csv
+2026-10-18 16:52:25,265 INFO      -> flunet.csv : 189518 lignes
+2026-10-18 16:52:25,303 WARNING GHE : fichier manuel ghe_deaths.csv absent -> mortalité par cause vide (optionnel)
+2026-10-18 16:52:25,303 INFO      -> ghe_deaths.csv : 0 lignes
+2026-10-18 16:52:25,303 INFO      -> sources_manifest.csv : 8 lignes
+2026-10-18 16:52:25,303 INFO    === Extraction terminée

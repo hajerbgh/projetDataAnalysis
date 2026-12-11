@@ -1,0 +1,9 @@
+ModelCode,ModelName,ModelVersion,Algorithm,FeatureSet,TrainingPeriod,ValidationScheme
+B0,B0 — Moyenne globale,1.0,Baseline,-,2000-2016 (2000-2019 pour le test COVID),CV temporelle ; test 2017-2019 ; test 2020+ ; GroupKFold(5) par pays
+B1,B1 — Tendance par groupe de revenu,1.0,Baseline (régression linéaire sur l'année),-,2000-2016 (2000-2019 pour le test COVID),CV temporelle ; test 2017-2019 ; test 2020+ ; GroupKFold(5) par pays
+B2,B2 — Valeur de l'année précédente,1.0,Baseline temporelle,-,2000-2016 (2000-2019 pour le test COVID),CV temporelle ; test 2017-2019 ; test 2020+ ; GroupKFold(5) par pays
+M1,M1 — Régression Ridge,1.0,Ridge (sklearn RidgeCV),A,2000-2016 (2000-2019 pour le test COVID),CV temporelle ; test 2017-2019 ; test 2020+ ; GroupKFold(5) par pays
+M2,M2 — Random Forest,1.0,RandomForestRegressor,A,2000-2016 (2000-2019 pour le test COVID),CV temporelle ; test 2017-2019 ; test 2020+ ; GroupKFold(5) par pays
+M3,M3 — Gradient Boosting,1.0,HistGradientBoostingRegressor,A,2000-2016 (2000-2019 pour le test COVID),CV temporelle ; test 2017-2019 ; test 2020+ ; GroupKFold(5) par pays
+M4,M4 — Gradient Boosting optimisé,1.0,"HistGradientBoostingRegressor + GridSearch (GroupKFold) (l2_regularization=0.0, learning_rate=0.03, max_leaf_nodes=31, min_samples_leaf=10)",A,2000-2016 (2000-2019 pour le test COVID),CV temporelle ; test 2017-2019 ; test 2020+ ; GroupKFold(5) par pays
+M3B,"M3B — Gradient Boosting jeu B (plafond, circulaire)",1.0,HistGradientBoostingRegressor,B,2000-2016 (2000-2019 pour le test COVID),CV temporelle ; test 2017-2019 ; test 2020+ ; GroupKFold(5) par pays

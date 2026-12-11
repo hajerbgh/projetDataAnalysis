@@ -1,0 +1,4 @@
+ISO3,Year,CauseCode,CauseName,CauseGroup,Sex,AgeGroup,Deaths,RateStd
+TUN,2019,ALL,Toutes causes,Toutes causes,Both,ALL,71000,620.5
+TUN,2019,CVD,Maladies cardiovasculaires,Maladies non transmissibles,Both,ALL,30000,260.1
+TUN,2019,CVD,Maladies cardiovasculaires,Maladies non transmissibles,Male,30-69,9000,

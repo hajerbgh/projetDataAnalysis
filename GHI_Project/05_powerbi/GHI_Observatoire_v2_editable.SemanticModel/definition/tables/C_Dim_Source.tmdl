@@ -1,0 +1,68 @@
+table C_Dim_Source
+	lineageTag: 5ba4f40b-9c18-4d4b-a96c-60597f60f40a
+
+	column C_SourceKey
+		dataType: int64
+		isHidden
+		lineageTag: a4eb0611-fffd-41d2-bf4f-cfa7cb8466af
+		summarizeBy: none
+		sourceColumn: C_SourceKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column Organisme
+		dataType: string
+		lineageTag: a2cd8896-f2c3-4a04-9118-8f9ada3ce0d6
+		summarizeBy: none
+		sourceColumn: Organisme
+
+		annotation SummarizationSetBy = Automatic
+
+	column JeuDeDonnees
+		dataType: string
+		lineageTag: b0f5ab55-2f49-49d4-875d-63c19c03edc4
+		summarizeBy: none
+		sourceColumn: JeuDeDonnees
+
+		annotation SummarizationSetBy = Automatic
+
+	column URL
+		dataType: string
+		lineageTag: d649ebc3-b7d8-49ad-b7ab-0203c5574ffa
+		summarizeBy: none
+		sourceColumn: URL
+
+		annotation SummarizationSetBy = Automatic
+
+	column VersionDonnees
+		dataType: string
+		lineageTag: 48fd5b64-2b19-49ab-862c-94d9a830d07f
+		summarizeBy: none
+		sourceColumn: VersionDonnees
+
+		annotation SummarizationSetBy = Automatic
+
+	column DateExtraction
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 278e53a0-658e-4b92-bf8f-959c3bb257c9
+		summarizeBy: none
+		sourceColumn: DateExtraction
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition C_Dim_Source = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(ServeurSQL, BaseDW),
+				    Donnees = Source{[Schema="dm_va",Item="C_Dim_Source"]}[Data]
+				in
+				    Donnees
+
+	annotation PBI_ResultType = Table
+
+	annotation GHI_Etoile = C — Vaccination
+

@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "GHI_Observatoire_v2_editable"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "29ab1820-1ffe-4455-925b-128342fe85f4"
+  }
+}

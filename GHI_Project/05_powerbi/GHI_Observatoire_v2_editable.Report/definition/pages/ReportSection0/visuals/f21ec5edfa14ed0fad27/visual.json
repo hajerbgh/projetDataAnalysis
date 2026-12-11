@@ -1,0 +1,96 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.9.0/schema.json",
+  "name": "f21ec5edfa14ed0fad27",
+  "position": {
+    "x": 20,
+    "y": 214,
+    "z": 11000,
+    "height": 450,
+    "width": 760,
+    "tabOrder": 11000
+  },
+  "visual": {
+    "visualType": "lineChart",
+    "query": {
+      "queryState": {
+        "Category": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "A_Dim_Date"
+                    }
+                  },
+                  "Property": "Annee"
+                }
+              },
+              "queryRef": "A_Dim_Date.Annee",
+              "nativeQueryRef": "Annee",
+              "active": true
+            }
+          ]
+        },
+        "Y": {
+          "projections": [
+            {
+              "field": {
+                "Measure": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "A_Fact_SanteAnnuelle"
+                    }
+                  },
+                  "Property": "1-01 Espérance de vie"
+                }
+              },
+              "queryRef": "A_Fact_SanteAnnuelle.1-01 Espérance de vie",
+              "nativeQueryRef": "1-01 Espérance de vie"
+            }
+          ]
+        },
+        "Series": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "A_Dim_Pays"
+                    }
+                  },
+                  "Property": "RegionOMS"
+                }
+              },
+              "queryRef": "A_Dim_Pays.RegionOMS",
+              "nativeQueryRef": "RegionOMS"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Évolution de l''espérance de vie par région OMS'"
+                }
+              }
+            },
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

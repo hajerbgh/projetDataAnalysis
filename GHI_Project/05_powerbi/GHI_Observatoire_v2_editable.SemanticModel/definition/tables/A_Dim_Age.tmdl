@@ -1,0 +1,59 @@
+table A_Dim_Age
+	lineageTag: 108457fa-b071-4df8-920c-d561cc5c5aa8
+
+	measure Decennie = INT ( A_Dim_Date[Annee] / 10 ) * 10
+		lineageTag: 6981e74b-b769-4bd1-af69-44b8aa9b7e94
+
+	column A_AgeKey
+		dataType: int64
+		lineageTag: ed11efc4-7506-4aec-ab81-90445949e161
+		summarizeBy: none
+		sourceColumn: A_AgeKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column CodeAge
+		dataType: string
+		lineageTag: db351efc-b02e-4199-9a12-cefe083d17fc
+		summarizeBy: none
+		sourceColumn: CodeAge
+
+		annotation SummarizationSetBy = Automatic
+
+	column GroupeAge
+		dataType: string
+		lineageTag: 169d56b7-e46b-4e53-8d66-ce474e012491
+		summarizeBy: none
+		sourceColumn: GroupeAge
+
+		annotation SummarizationSetBy = Automatic
+
+	column AgeMin
+		dataType: int64
+		lineageTag: ac7a3467-8404-4b17-9e53-678680e4ac6b
+		summarizeBy: none
+		sourceColumn: AgeMin
+
+		annotation SummarizationSetBy = Automatic
+
+	column AgeMax
+		dataType: int64
+		lineageTag: 1559ab5a-5270-437d-b7ca-a4ca5eb4d228
+		summarizeBy: none
+		sourceColumn: AgeMax
+
+		annotation SummarizationSetBy = Automatic
+
+	partition A_Dim_Age = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(ServeurSQL, BaseDW),
+				    Donnees = Source{[Schema="dm_sa",Item="A_Dim_Age"]}[Data]
+				in
+				    Donnees
+
+	annotation PBI_ResultType = Table
+
+	annotation GHI_Etoile = A — Santé annuelle & mortalité
+

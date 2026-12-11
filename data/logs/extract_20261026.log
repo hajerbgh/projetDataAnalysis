@@ -1,0 +1,31 @@
+2026-10-26 21:24:05,998 INFO    === Extraction GHI -> C:\GHI\data\raw
+2026-10-26 21:24:06,001 INFO    Catalogue : 62 indicateurs
+2026-10-26 21:24:06,587 INFO      -> gho_countries.csv : 234 lignes
+2026-10-26 21:24:06,846 INFO      -> wb_countries.csv : 296 lignes
+2026-10-26 21:24:10,840 INFO    GHO LE_BIRTH       <- WHOSIS_000001           13320 lignes  (Life expectancy at birth (years))
+2026-10-26 21:24:40,458 ERROR   GHO HALE : HTTPSConnectionPool(host='ghoapi.azureedge.net', port=443): Max retries exceeded with url: /api/Indicator?%24filter=IndicatorCode+eq+%27WHOSIS_000002%27 (Caused by ResponseError('too many 500 error responses'))
+2026-10-26 21:25:09,450 ERROR   GHO U5MR : HTTPSConnectionPool(host='ghoapi.azureedge.net', port=443): Max retries exceeded with url: /api/Indicator?%24filter=IndicatorCode+eq+%27MDG_0000000007%27 (Caused by ResponseError('too many 500 error responses'))
+2026-10-26 21:25:38,506 ERROR   GHO ADULT_MORT : HTTPSConnectionPool(host='ghoapi.azureedge.net', port=443): Max retries exceeded with url: /api/Indicator?%24filter=IndicatorCode+eq+%27WHOSIS_000004%27 (Caused by ResponseError('too many 500 error responses'))
+2026-10-26 21:26:07,405 ERROR   GHO NCD_PREM : HTTPSConnectionPool(host='ghoapi.azureedge.net', port=443): Max retries exceeded with url: /api/Indicator?%24filter=IndicatorCode+eq+%27NCDMORT3070%27 (Caused by ResponseError('too many 500 error responses'))
+2026-10-26 21:26:36,427 ERROR   GHO SUICIDE_RATE : HTTPSConnectionPool(host='ghoapi.azureedge.net', port=443): Max retries exceeded with url: /api/Indicator?%24filter=IndicatorCode+eq+%27MH_12%27 (Caused by ResponseError('too many 500 error responses'))
+2026-10-26 21:27:05,446 ERROR   GHO TOBACCO : HTTPSConnectionPool(host='ghoapi.azureedge.net', port=443): Max retries exceeded with url: /api/Indicator?%24filter=IndicatorCode+eq+%27M_Est_tob_curr_std%27 (Caused by ResponseError('too many 500 error responses'))
+2026-10-26 21:27:35,191 ERROR   GHO OBESITY : HTTPSConnectionPool(host='ghoapi.azureedge.net', port=443): Max retries exceeded with url: /api/Indicator?%24filter=IndicatorCode+eq+%27NCD_BMI_30A%27 (Caused by ResponseError('too many 500 error responses'))
+2026-10-26 21:28:04,676 ERROR   GHO ALCOHOL : HTTPSConnectionPool(host='ghoapi.azureedge.net', port=443): Max retries exceeded with url: /api/Indicator?%24filter=IndicatorCode+eq+%27SA_0000001688%27 (Caused by ResponseError('too many 500 error responses'))
+2026-10-26 21:28:35,059 ERROR   GHO GLUCOSE : HTTPSConnectionPool(host='ghoapi.azureedge.net', port=443): Max retries exceeded with url: /api/Indicator?%24filter=IndicatorCode+eq+%27NCD_GLUC_04%27 (Caused by ResponseError('too many 500 error responses'))
+2026-10-26 21:29:03,998 ERROR   GHO UHC_SCI : HTTPSConnectionPool(host='ghoapi.azureedge.net', port=443): Max retries exceeded with url: /api/Indicator?%24filter=IndicatorCode+eq+%27UHC_INDEX_REPORTED%27 (Caused by ResponseError('too many 500 error responses'))
+2026-10-26 21:29:35,376 ERROR   GHO DEV_CT : HTTPSConnectionPool(host='ghoapi.azureedge.net', port=443): Max retries exceeded with url: /api/Indicator?%24filter=contains%28tolower%28IndicatorName%29%2C%27computed+tomography%27%29 (Caused by ResponseError('too many 500 error responses'))
+2026-10-26 21:30:04,340 ERROR   GHO DEV_MRI : HTTPSConnectionPool(host='ghoapi.azureedge.net', port=443): Max retries exceeded with url: /api/Indicator?%24filter=IndicatorCode+eq+%27DEVICES08%27 (Caused by ResponseError('too many 500 error responses'))
+2026-10-26 21:30:33,189 ERROR   GHO DEV_RT : HTTPSConnectionPool(host='ghoapi.azureedge.net', port=443): Max retries exceeded with url: /api/Indicator?%24filter=contains%28tolower%28IndicatorName%29%2C%27radiotherapy+units%27%29 (Caused by ResponseError('too many 500 error responses'))
+2026-10-26 21:31:02,636 ERROR   GHO DEV_PET : HTTPSConnectionPool(host='ghoapi.azureedge.net', port=443): Max retries exceeded with url: /api/Indicator?%24filter=contains%28tolower%28IndicatorName%29%2C%27positron+emission%27%29 (Caused by ResponseError('too many 500 error responses'))
+2026-10-26 21:31:31,486 ERROR   GHO DEV_GAMMA : HTTPSConnectionPool(host='ghoapi.azureedge.net', port=443): Max retries exceeded with url: /api/Indicator?%24filter=contains%28tolower%28IndicatorName%29%2C%27gamma+camera%27%29 (Caused by ResponseError('too many 500 error responses'))
+2026-10-26 21:32:00,340 ERROR   GHO DEV_MAMMO : HTTPSConnectionPool(host='ghoapi.azureedge.net', port=443): Max retries exceeded with url: /api/Indicator?%24filter=contains%28tolower%28IndicatorName%29%2C%27mammograph%27%29 (Caused by ResponseError('too many 500 error responses'))
+2026-10-26 21:32:29,460 ERROR   GHO COV_DTP1 : HTTPSConnectionPool(host='ghoapi.azureedge.net', port=443): Max retries exceeded with url: /api/Indicator?%24filter=contains%28tolower%28IndicatorName%29%2C%27dtp1%27%29 (Caused by ResponseError('too many 500 error responses'))
+2026-10-26 21:36:38,168 INFO    === Extraction GHI -> C:\GHI\data\raw
+2026-10-26 21:36:38,172 INFO    Catalogue : 62 indicateurs
+2026-10-26 21:36:38,616 INFO      -> gho_countries.csv : 234 lignes
+2026-10-26 21:36:38,833 INFO      -> wb_countries.csv : 296 lignes
+2026-10-26 21:36:42,717 INFO    GHO LE_BIRTH       <- WHOSIS_000001           13320 lignes  (Life expectancy at birth (years))
+2026-10-26 21:37:16,233 INFO    === Extraction GHI -> C:\GHI\data\raw
+2026-10-26 21:37:16,239 INFO    Catalogue : 62 indicateurs
+2026-10-26 21:37:16,587 INFO      -> gho_countries.csv : 234 lignes
+2026-10-26 21:37:16,775 INFO      -> wb_countries.csv : 296 lignes

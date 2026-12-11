@@ -1,0 +1,44 @@
+table D_Dim_Date
+	lineageTag: ad62f152-6e4c-404a-a761-695d42c2c122
+
+	column D_DateKey
+		dataType: int64
+		isHidden
+		lineageTag: 075974df-67fa-41ed-8013-7dbc568357a0
+		summarizeBy: none
+		sourceColumn: D_DateKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column DateComplete
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 6a17c07c-09fa-48d4-92aa-8107f9c77e36
+		summarizeBy: none
+		sourceColumn: DateComplete
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Annee
+		dataType: int64
+		lineageTag: ba499d7e-c4ac-43c4-8c47-d936117b9492
+		summarizeBy: none
+		sourceColumn: Annee
+
+		annotation SummarizationSetBy = Automatic
+
+	partition D_Dim_Date = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(ServeurSQL, BaseDW),
+				    Donnees = Source{[Schema="dm_ss",Item="D_Dim_Date"]}[Data]
+				in
+				    Donnees
+
+	annotation PBI_ResultType = Table
+
+	annotation GHI_Etoile = D — Systèmes de santé
+

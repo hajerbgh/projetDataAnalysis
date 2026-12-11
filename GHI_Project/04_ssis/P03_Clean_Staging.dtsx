@@ -1,0 +1,271 @@
+<?xml version="1.0"?>
+<DTS:Executable xmlns:DTS="www.microsoft.com/SqlServer/Dts"
+  DTS:refId="Package"
+  DTS:CreationDate="10/17/2026 10:00:00 PM"
+  DTS:CreationName="Microsoft.Package"
+  DTS:CreatorComputerName="GHI"
+  DTS:CreatorName="GHI\Equipe"
+  DTS:Description="Nettoyage, harmonisation (ISO3, dates ISO, unités), dédoublonnage, contrôles qualité -&gt; STG_CLEAN"
+  DTS:DTSID="{96D73014-F937-4B06-B58E-1510B18E04EE}"
+  DTS:ExecutableType="Microsoft.Package"
+  DTS:LastModifiedProductVersion="15.0.2000.180"
+  DTS:LocaleID="1036"
+  DTS:ObjectName="P03_Clean_Staging"
+  DTS:PackageType="5"
+  DTS:VersionBuild="1"
+  DTS:VersionGUID="{42A349FA-DF16-45BE-9C7B-ABE6E6F87669}">
+  <DTS:Property
+    DTS:Name="PackageFormatVersion">8</DTS:Property>
+  <DTS:ConnectionManagers>
+    <DTS:ConnectionManager
+      DTS:refId="Package.ConnectionManagers[GHI_DW]"
+      DTS:CreationName="OLEDB"
+      DTS:DTSID="{42F705F2-4709-4659-8D5E-1B88D5A500B3}"
+      DTS:ObjectName="GHI_DW">
+      <DTS:PropertyExpression DTS:Name="ConnectionString">@[User::ConnStr]</DTS:PropertyExpression>
+      <DTS:ObjectData>
+        <DTS:ConnectionManager
+          DTS:ConnectionString="Data Source=localhost;Initial Catalog=GHI_DW;Provider=MSOLEDBSQL.1;Integrated Security=SSPI;Auto Translate=False;" />
+      </DTS:ObjectData>
+    </DTS:ConnectionManager>
+  </DTS:ConnectionManagers>
+  <DTS:Variables>
+    <DTS:Variable
+      DTS:CreationName=""
+      DTS:DTSID="{FF57F213-5BB5-497A-B476-9E134801EBE9}"
+      DTS:IncludeInDebugDump="2345"
+      DTS:Namespace="User"
+      DTS:ObjectName="ConnStr">
+      <DTS:VariableValue
+        DTS:DataType="8">Data Source=localhost;Initial Catalog=GHI_DW;Provider=MSOLEDBSQL.1;Integrated Security=SSPI;Auto Translate=False;</DTS:VariableValue>
+    </DTS:Variable>
+  </DTS:Variables>
+  <DTS:Executables>
+    <DTS:Executable
+      DTS:refId="Package\C01 Catalogue indicateurs"
+      DTS:CreationName="Microsoft.ExecuteSQLTask"
+      DTS:Description="Typage du catalogue"
+      DTS:DTSID="{4846F481-0D71-4313-B86A-DA4211D92194}"
+      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="C01 Catalogue indicateurs"
+      DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2019; © 2019 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+      DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData
+          SQLTask:Connection="{42F705F2-4709-4659-8D5E-1B88D5A500B3}"
+          SQLTask:TimeOut="0"
+          SQLTask:SqlStatementSource="EXEC etl.usp_Clean_Catalog;" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable
+      DTS:refId="Package\C02 Referentiel pays ISO3"
+      DTS:CreationName="Microsoft.ExecuteSQLTask"
+      DTS:Description="Fusion OMS + BM, exclusion des agrégats"
+      DTS:DTSID="{AF26F7A8-DFF1-471A-B7DE-07CA52633BBB}"
+      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="C02 Referentiel pays ISO3"
+      DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2019; © 2019 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+      DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData
+          SQLTask:Connection="{42F705F2-4709-4659-8D5E-1B88D5A500B3}"
+          SQLTask:TimeOut="0"
+          SQLTask:SqlStatementSource="EXEC etl.usp_Clean_Country;" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable
+      DTS:refId="Package\C03 Indicateurs GHO et BM"
+      DTS:CreationName="Microsoft.ExecuteSQLTask"
+      DTS:Description="Sexe/âge, plausibilité, population de référence"
+      DTS:DTSID="{457A2B6D-694B-4F97-B928-C7CE2C8BF101}"
+      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="C03 Indicateurs GHO et BM"
+      DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2019; © 2019 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+      DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData
+          SQLTask:Connection="{42F705F2-4709-4659-8D5E-1B88D5A500B3}"
+          SQLTask:TimeOut="0"
+          SQLTask:SqlStatementSource="EXEC etl.usp_Clean_Indicators;" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable
+      DTS:refId="Package\C04 COVID hebdomadaire"
+      DTS:CreationName="Microsoft.ExecuteSQLTask"
+      DTS:Description="ISO2-&gt;ISO3, semaine ISO, manquant != 0"
+      DTS:DTSID="{F8F104B9-5B72-4A30-9977-061EB5EDE94A}"
+      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="C04 COVID hebdomadaire"
+      DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2019; © 2019 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+      DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData
+          SQLTask:Connection="{42F705F2-4709-4659-8D5E-1B88D5A500B3}"
+          SQLTask:TimeOut="0"
+          SQLTask:SqlStatementSource="EXEC etl.usp_Clean_Covid;" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable
+      DTS:refId="Package\C05 FluNet hebdomadaire"
+      DTS:CreationName="Microsoft.ExecuteSQLTask"
+      DTS:Description="Agrégation sentinelle/non sentinelle"
+      DTS:DTSID="{24DF0A97-57C8-4E59-A0F8-E1D7B0D0E55E}"
+      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="C05 FluNet hebdomadaire"
+      DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2019; © 2019 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+      DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData
+          SQLTask:Connection="{42F705F2-4709-4659-8D5E-1B88D5A500B3}"
+          SQLTask:TimeOut="0"
+          SQLTask:SqlStatementSource="EXEC etl.usp_Clean_Flu;" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable
+      DTS:refId="Package\C06 Vaccination COVID"
+      DTS:CreationName="Microsoft.ExecuteSQLTask"
+      DTS:Description="Quotidien -&gt; hebdomadaire"
+      DTS:DTSID="{89746C31-9BEF-48FA-9F66-613F97D05E24}"
+      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="C06 Vaccination COVID"
+      DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2019; © 2019 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+      DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData
+          SQLTask:Connection="{42F705F2-4709-4659-8D5E-1B88D5A500B3}"
+          SQLTask:TimeOut="0"
+          SQLTask:SqlStatementSource="EXEC etl.usp_Clean_CovidVacc;" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable
+      DTS:refId="Package\C07 Mortalite par cause"
+      DTS:CreationName="Microsoft.ExecuteSQLTask"
+      DTS:Description="Fichier GHE (optionnel)"
+      DTS:DTSID="{FF0BFB5C-3738-4A0A-88FC-EC4CC90CA5AC}"
+      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="C07 Mortalite par cause"
+      DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2019; © 2019 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+      DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData
+          SQLTask:Connection="{42F705F2-4709-4659-8D5E-1B88D5A500B3}"
+          SQLTask:TimeOut="0"
+          SQLTask:SqlStatementSource="EXEC etl.usp_Clean_Mortality;" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable
+      DTS:refId="Package\C08 Rapport qualite"
+      DTS:CreationName="Microsoft.ExecuteSQLTask"
+      DTS:Description="Profilage -&gt; etl.DQReport"
+      DTS:DTSID="{7B8DA50E-9456-40D0-A583-DC2E74E07756}"
+      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="C08 Rapport qualite"
+      DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2019; © 2019 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+      DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData
+          SQLTask:Connection="{42F705F2-4709-4659-8D5E-1B88D5A500B3}"
+          SQLTask:TimeOut="0"
+          SQLTask:SqlStatementSource="EXEC etl.usp_DQ_Report;" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+  </DTS:Executables>
+  <DTS:PrecedenceConstraints>
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[Contrainte 1]"
+      DTS:CreationName=""
+      DTS:DTSID="{C44A234B-6775-4E56-A764-DC35FEAE6EA4}"
+      DTS:From="Package\C01 Catalogue indicateurs"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="Contrainte 1"
+      DTS:To="Package\C02 Referentiel pays ISO3" />
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[Contrainte 2]"
+      DTS:CreationName=""
+      DTS:DTSID="{16D6E9A7-FD0B-41E5-9D61-A0F792929587}"
+      DTS:From="Package\C02 Referentiel pays ISO3"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="Contrainte 2"
+      DTS:To="Package\C03 Indicateurs GHO et BM" />
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[Contrainte 3]"
+      DTS:CreationName=""
+      DTS:DTSID="{80BE2C70-7A9D-42F8-97F5-9E313CE11A5C}"
+      DTS:From="Package\C03 Indicateurs GHO et BM"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="Contrainte 3"
+      DTS:To="Package\C04 COVID hebdomadaire" />
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[Contrainte 4]"
+      DTS:CreationName=""
+      DTS:DTSID="{FB6C1332-BFEF-413D-9959-A0B871C64D3A}"
+      DTS:From="Package\C04 COVID hebdomadaire"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="Contrainte 4"
+      DTS:To="Package\C08 Rapport qualite" />
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[Contrainte 5]"
+      DTS:CreationName=""
+      DTS:DTSID="{32A99A2A-036F-4B6B-B086-9FCEC6922E22}"
+      DTS:From="Package\C03 Indicateurs GHO et BM"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="Contrainte 5"
+      DTS:To="Package\C05 FluNet hebdomadaire" />
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[Contrainte 6]"
+      DTS:CreationName=""
+      DTS:DTSID="{7F6DC5C8-1C2E-470B-89F6-94EBB5C5E42A}"
+      DTS:From="Package\C05 FluNet hebdomadaire"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="Contrainte 6"
+      DTS:To="Package\C08 Rapport qualite" />
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[Contrainte 7]"
+      DTS:CreationName=""
+      DTS:DTSID="{F0EE213A-725F-4694-8A40-487BCCE6D44B}"
+      DTS:From="Package\C03 Indicateurs GHO et BM"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="Contrainte 7"
+      DTS:To="Package\C06 Vaccination COVID" />
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[Contrainte 8]"
+      DTS:CreationName=""
+      DTS:DTSID="{9E6C19AF-1C8D-4CB9-9807-40E68D418A30}"
+      DTS:From="Package\C06 Vaccination COVID"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="Contrainte 8"
+      DTS:To="Package\C08 Rapport qualite" />
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[Contrainte 9]"
+      DTS:CreationName=""
+      DTS:DTSID="{C6621B48-7DC5-43EA-A2B4-1700E7ABECC4}"
+      DTS:From="Package\C03 Indicateurs GHO et BM"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="Contrainte 9"
+      DTS:To="Package\C07 Mortalite par cause" />
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[Contrainte 10]"
+      DTS:CreationName=""
+      DTS:DTSID="{EB33F3BB-EBB5-4776-9F11-9E1E6344DD51}"
+      DTS:From="Package\C07 Mortalite par cause"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="Contrainte 10"
+      DTS:To="Package\C08 Rapport qualite" />
+  </DTS:PrecedenceConstraints>
+</DTS:Executable>

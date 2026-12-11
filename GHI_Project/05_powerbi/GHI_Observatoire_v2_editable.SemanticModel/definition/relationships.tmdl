@@ -1,0 +1,108 @@
+relationship 6ca06102-ddf6-4857-aa80-2fb86aa363ea
+	fromColumn: A_Fact_SanteAnnuelle.A_CountryKey
+	toColumn: A_Dim_Pays.A_CountryKey
+
+relationship ea2ed0da-224e-47f9-ad46-a617c78c5be6
+	fromColumn: A_Fact_SanteAnnuelle.A_DateKey
+	toColumn: A_Dim_Date.A_DateKey
+
+relationship 2c31553c-9ee9-48cd-8d4e-347d3aca8c2c
+	fromColumn: A_Fact_SanteAnnuelle.A_IndicatorKey
+	toColumn: A_Dim_Indicateur.A_IndicatorKey
+
+relationship 1a68bb7d-0e46-4d43-a3e6-a039ec1f0d5c
+	fromColumn: A_Fact_SanteAnnuelle.A_CauseKey
+	toColumn: A_Dim_Cause.A_CauseKey
+
+relationship 38f7a08f-d94e-40ba-9b79-5169946ceaa0
+	fromColumn: A_Fact_SanteAnnuelle.A_SexKey
+	toColumn: A_Dim_Sexe.A_SexKey
+
+relationship 3a08fc0c-dc3a-41b5-863b-8142730c88aa
+	fromColumn: A_Fact_SanteAnnuelle.A_AgeKey
+	toColumn: A_Dim_Age.A_AgeKey
+
+relationship 64b9afc8-66a9-4972-918e-61dbd4d335af
+	fromColumn: A_Fact_SanteAnnuelle.A_SourceKey
+	toColumn: A_Dim_Source.A_SourceKey
+
+relationship e7f3707f-144e-4dd4-9cd0-ab92f60e9c3a
+	fromColumn: B_Fact_Epidemies.B_CountryKey
+	toColumn: B_Dim_Pays.B_CountryKey
+
+relationship 0568dce5-542f-41dc-b2d1-9b069576b187
+	fromColumn: B_Fact_Epidemies.B_DateKey
+	toColumn: B_Dim_Date.B_DateKey
+
+relationship 60552408-46c1-4e70-af90-03ee8532ce5b
+	fromColumn: B_Fact_Epidemies.B_DiseaseKey
+	toColumn: B_Dim_Maladie.B_DiseaseKey
+
+relationship b8e8861e-5d70-43d9-b621-a2147fbbe0aa
+	fromColumn: B_Fact_Epidemies.B_IndicatorKey
+	toColumn: B_Dim_Metrique.B_IndicatorKey
+
+relationship a9d07319-06bc-476d-9038-afac14eb270a
+	fromColumn: B_Fact_Epidemies.B_SourceKey
+	toColumn: B_Dim_Source.B_SourceKey
+
+relationship c48ca78e-0e20-44a0-baf2-c2c7e475a766
+	fromColumn: C_Fact_Vaccination.C_CountryKey
+	toColumn: C_Dim_Pays.C_CountryKey
+
+relationship 21033e86-255a-4216-9625-72e656cc7e8f
+	fromColumn: C_Fact_Vaccination.C_DateKey
+	toColumn: C_Dim_Date.C_DateKey
+
+relationship 1d5d709d-a845-4772-9dc8-544ab54cde6b
+	fromColumn: C_Fact_Vaccination.C_AntigenKey
+	toColumn: C_Dim_Antigene.C_AntigenKey
+
+relationship 957d340b-9295-4a46-aed7-c2426fbebd32
+	fromColumn: C_Fact_Vaccination.C_IndicatorKey
+	toColumn: C_Dim_Metrique.C_IndicatorKey
+
+relationship 8d68bda1-272c-4dda-a645-45f5642e036c
+	fromColumn: C_Fact_Vaccination.C_SourceKey
+	toColumn: C_Dim_Source.C_SourceKey
+
+relationship fa49cbf2-e9cd-42f4-91a8-92893afe3ac7
+	fromColumn: D_Fact_SystemesSante.D_CountryKey
+	toColumn: D_Dim_Pays.D_CountryKey
+
+relationship 0fb7ca4a-94c3-48c7-ac6f-88ac6b1824d0
+	fromColumn: D_Fact_SystemesSante.D_DateKey
+	toColumn: D_Dim_Date.D_DateKey
+
+relationship 2924ec21-6a13-4fbb-b614-a235b03d5763
+	fromColumn: D_Fact_SystemesSante.D_IndicatorKey
+	toColumn: D_Dim_Indicateur.D_IndicatorKey
+
+relationship b0b989fe-2d10-4b44-a448-7b8af1c92bb3
+	fromColumn: D_Fact_SystemesSante.D_SourceKey
+	toColumn: D_Dim_Source.D_SourceKey
+
+relationship 661cbf72-5a8b-4903-b2fd-8b695336ba55
+	fromColumn: E_Fact_ProfilsML.E_CountryKey
+	toColumn: E_Dim_Pays.E_CountryKey
+
+relationship de4c5842-e41c-40f9-b6ee-28bc22675d9f
+	fromColumn: E_Fact_ProfilsML.E_DateKey
+	toColumn: E_Dim_Date.E_DateKey
+
+relationship 29c4a364-29a9-448c-8361-20cb54a9d249
+	fromColumn: E_Fact_ProfilsML.E_ModelKey
+	toColumn: E_Dim_Modele.E_ModelKey
+
+relationship ed2162d0-15b2-42d5-b3f7-5145dba54e83
+	fromColumn: E_Fact_ProfilsML.E_FeatureKey
+	toColumn: E_Dim_Variable.E_FeatureKey
+
+relationship 20814c85-cb32-460c-aa84-731a7c34fbd6
+	fromColumn: E_Fact_ProfilsML.E_EvalSetKey
+	toColumn: E_Dim_JeuEvaluation.E_EvalSetKey
+
+relationship 7cf55eb4-a178-4b21-b4e5-ce300471b0b8
+	fromColumn: E_Fact_ProfilsML.E_IndicatorKey
+	toColumn: E_Dim_Metrique.E_IndicatorKey
+

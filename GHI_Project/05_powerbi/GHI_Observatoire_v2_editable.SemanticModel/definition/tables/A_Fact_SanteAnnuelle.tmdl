@@ -1,0 +1,542 @@
+table A_Fact_SanteAnnuelle
+	lineageTag: 6cdfee0a-e8f7-4a23-ba31-27242b5ee39e
+
+	measure 'A Somme valeur' = SUM ( A_Fact_SanteAnnuelle[Valeur] )
+		formatString: #,0.0
+		isHidden
+		displayFolder: _Base
+		lineageTag: d974cdf0-3728-4234-83c2-6beab1d832b1
+
+	measure 'A Moyenne pondérée' =
+			VAR _num = SUMX ( A_Fact_SanteAnnuelle, A_Fact_SanteAnnuelle[Valeur] * A_Fact_SanteAnnuelle[PopulationRef] )
+			VAR _den = SUMX ( FILTER ( A_Fact_SanteAnnuelle, NOT ISBLANK ( A_Fact_SanteAnnuelle[PopulationRef] ) ), A_Fact_SanteAnnuelle[PopulationRef] )
+			RETURN IF ( _den > 0, DIVIDE ( _num, _den ), AVERAGE ( A_Fact_SanteAnnuelle[Valeur] ) )
+		formatString: #,0.0
+		isHidden
+		displayFolder: _Base
+		lineageTag: 3b102c04-de3d-4206-bd38-b20d85a58462
+
+	measure '1-01 Espérance de vie' =
+			-- Les deux sexes / tous âges par défaut ; respecte un filtre Sexe ou Âge s'il existe
+			VAR _fs = ISFILTERED ( A_Dim_Sexe )
+			VAR _sx = VALUES ( A_Dim_Sexe[CodeSexe] )
+			VAR _fa = ISFILTERED ( A_Dim_Age )
+			VAR _ag = VALUES ( A_Dim_Age[CodeAge] )
+			RETURN
+			    CALCULATE (
+			        [A Moyenne pondérée],
+			        A_Dim_Indicateur[CodeIndicateur] = "LE_BIRTH",
+			        FILTER ( ALL ( A_Dim_Sexe[CodeSexe] ), IF ( _fs, A_Dim_Sexe[CodeSexe] IN _sx, A_Dim_Sexe[CodeSexe] = "BTSX" ) ),
+			        FILTER ( ALL ( A_Dim_Age[CodeAge] ), IF ( _fa, A_Dim_Age[CodeAge] IN _ag, A_Dim_Age[CodeAge] = "ALL" ) )
+			    )
+		formatString: #,0.0
+		displayFolder: KPI
+		lineageTag: 6f372174-7bd7-404a-8bb8-16aac26b84ef
+
+	measure '1-02 Espérance de vie en bonne santé (HALE)' =
+			-- Les deux sexes / tous âges par défaut ; respecte un filtre Sexe ou Âge s'il existe
+			VAR _fs = ISFILTERED ( A_Dim_Sexe )
+			VAR _sx = VALUES ( A_Dim_Sexe[CodeSexe] )
+			VAR _fa = ISFILTERED ( A_Dim_Age )
+			VAR _ag = VALUES ( A_Dim_Age[CodeAge] )
+			RETURN
+			    CALCULATE (
+			        [A Moyenne pondérée],
+			        A_Dim_Indicateur[CodeIndicateur] = "HALE",
+			        FILTER ( ALL ( A_Dim_Sexe[CodeSexe] ), IF ( _fs, A_Dim_Sexe[CodeSexe] IN _sx, A_Dim_Sexe[CodeSexe] = "BTSX" ) ),
+			        FILTER ( ALL ( A_Dim_Age[CodeAge] ), IF ( _fa, A_Dim_Age[CodeAge] IN _ag, A_Dim_Age[CodeAge] = "ALL" ) )
+			    )
+		formatString: #,0.0
+		displayFolder: KPI
+		lineageTag: f838d504-28b9-4a5e-a6e5-890e31a7149d
+
+	measure '1-03 Années vécues en mauvaise santé' =
+			VAR _ev = [1-01 Espérance de vie]
+			VAR _hale = [1-02 Espérance de vie en bonne santé (HALE)]
+			RETURN IF ( NOT ISBLANK ( _ev ) && NOT ISBLANK ( _hale ), _ev - _hale )
+		formatString: #,0.0
+		displayFolder: KPI
+		lineageTag: ba6381ed-1357-4e50-bcb5-80f5efc27ede
+
+	measure '1-04 Taux brut de mortalité (‰)' =
+			-- Les deux sexes / tous âges par défaut ; respecte un filtre Sexe ou Âge s'il existe
+			VAR _fs = ISFILTERED ( A_Dim_Sexe )
+			VAR _sx = VALUES ( A_Dim_Sexe[CodeSexe] )
+			VAR _fa = ISFILTERED ( A_Dim_Age )
+			VAR _ag = VALUES ( A_Dim_Age[CodeAge] )
+			RETURN
+			    CALCULATE (
+			        [A Moyenne pondérée],
+			        A_Dim_Indicateur[CodeIndicateur] = "CDR",
+			        FILTER ( ALL ( A_Dim_Sexe[CodeSexe] ), IF ( _fs, A_Dim_Sexe[CodeSexe] IN _sx, A_Dim_Sexe[CodeSexe] = "BTSX" ) ),
+			        FILTER ( ALL ( A_Dim_Age[CodeAge] ), IF ( _fa, A_Dim_Age[CodeAge] IN _ag, A_Dim_Age[CodeAge] = "ALL" ) )
+			    )
+		formatString: #,0.0
+		displayFolder: KPI
+		lineageTag: 3b556071-af70-4612-b594-7de954e59bee
+
+	measure '1-05 Mortalité des moins de 5 ans (‰)' =
+			-- Les deux sexes / tous âges par défaut ; respecte un filtre Sexe ou Âge s'il existe
+			VAR _fs = ISFILTERED ( A_Dim_Sexe )
+			VAR _sx = VALUES ( A_Dim_Sexe[CodeSexe] )
+			VAR _fa = ISFILTERED ( A_Dim_Age )
+			VAR _ag = VALUES ( A_Dim_Age[CodeAge] )
+			RETURN
+			    CALCULATE (
+			        [A Moyenne pondérée],
+			        A_Dim_Indicateur[CodeIndicateur] = "U5MR",
+			        FILTER ( ALL ( A_Dim_Sexe[CodeSexe] ), IF ( _fs, A_Dim_Sexe[CodeSexe] IN _sx, A_Dim_Sexe[CodeSexe] = "BTSX" ) ),
+			        FILTER ( ALL ( A_Dim_Age[CodeAge] ), IF ( _fa, A_Dim_Age[CodeAge] IN _ag, A_Dim_Age[CodeAge] = "ALL" ) )
+			    )
+		formatString: #,0.0
+		displayFolder: KPI
+		lineageTag: 805d3a12-fbfb-4012-9948-75f85046cf88
+
+	measure '1-06 Population totale' =
+			VAR _an = MAX ( A_Dim_Date[Annee] )
+			RETURN CALCULATE ( [A Somme valeur], A_Dim_Indicateur[CodeIndicateur] = "POP", REMOVEFILTERS ( A_Dim_Date ), A_Dim_Date[Annee] = _an )
+		formatString: #,0
+		displayFolder: KPI
+		lineageTag: b002d710-50e4-498d-b831-ff9b99c295d2
+
+	measure '1-07 Indice base 100 espérance de vie (2019)' =
+			VAR _ref = CALCULATE ( [1-01 Espérance de vie], REMOVEFILTERS ( A_Dim_Date ), A_Dim_Date[Annee] = 2019 )
+			RETURN DIVIDE ( [1-01 Espérance de vie], _ref ) * 100
+		formatString: #,0.0
+		displayFolder: KPI
+		lineageTag: 7717a860-4a1a-4384-93ab-90c03abaf4c9
+
+	measure '1-08 Variation annuelle espérance de vie' =
+			VAR _an = MAX ( A_Dim_Date[Annee] )
+			VAR _v = CALCULATE ( [1-01 Espérance de vie], REMOVEFILTERS ( A_Dim_Date ), A_Dim_Date[Annee] = _an )
+			VAR _p = CALCULATE ( [1-01 Espérance de vie], REMOVEFILTERS ( A_Dim_Date ), A_Dim_Date[Annee] = _an - 1 )
+			RETURN IF ( NOT ISBLANK ( _v ) && NOT ISBLANK ( _p ), _v - _p )
+		formatString: +#,0.00;-#,0.00;0
+		displayFolder: KPI
+		lineageTag: 2e37c034-2e7a-4371-8dc9-a326c3fdab48
+
+	measure '1-09 Écart à la médiane régionale (EV)' =
+			VAR _region = SELECTEDVALUE ( A_Dim_Pays[RegionOMS] )
+			VAR _v = [1-01 Espérance de vie]
+			VAR _med =
+			    CALCULATE (
+			        MEDIANX ( VALUES ( A_Dim_Pays[ISO3] ), [1-01 Espérance de vie] ),
+			        REMOVEFILTERS ( A_Dim_Pays ),
+			        A_Dim_Pays[RegionOMS] = _region
+			    )
+			RETURN IF ( HASONEVALUE ( A_Dim_Pays[ISO3] ) && NOT ISBLANK ( _v ), _v - _med )
+		formatString: +#,0.0;-#,0.0;0
+		displayFolder: KPI
+		lineageTag: ae29f617-fee7-407d-b5f6-7a7a07b73f12
+
+	measure '3-01 Décès par cause' =
+			-- Les deux sexes / tous âges par défaut ; respecte un filtre Sexe ou Âge s'il existe
+			VAR _fs = ISFILTERED ( A_Dim_Sexe )
+			VAR _sx = VALUES ( A_Dim_Sexe[CodeSexe] )
+			VAR _fa = ISFILTERED ( A_Dim_Age )
+			VAR _ag = VALUES ( A_Dim_Age[CodeAge] )
+			VAR _fc = ISFILTERED ( A_Dim_Cause )
+			VAR _ca = VALUES ( A_Dim_Cause[CodeCause] )
+			RETURN
+			    CALCULATE (
+			        [A Somme valeur],
+			        A_Dim_Indicateur[CodeIndicateur] = "GHE_DEATHS",
+			        FILTER ( ALL ( A_Dim_Sexe[CodeSexe] ), IF ( _fs, A_Dim_Sexe[CodeSexe] IN _sx, A_Dim_Sexe[CodeSexe] = "BTSX" ) ),
+			        FILTER ( ALL ( A_Dim_Age[CodeAge] ), IF ( _fa, A_Dim_Age[CodeAge] IN _ag, A_Dim_Age[CodeAge] = "ALL" ) ),
+			        FILTER ( ALL ( A_Dim_Cause[CodeCause] ), IF ( _fc, A_Dim_Cause[CodeCause] IN _ca, A_Dim_Cause[CodeCause] = "ALL" ) )
+			    )
+		formatString: #,0
+		displayFolder: KPI
+		lineageTag: 6ddc7d8f-0153-46c3-8fdd-19521dcc8744
+
+	measure '3-02 Taux de mortalité standardisé (/100 000)' =
+			-- Les deux sexes / tous âges par défaut ; respecte un filtre Sexe ou Âge s'il existe
+			VAR _fs = ISFILTERED ( A_Dim_Sexe )
+			VAR _sx = VALUES ( A_Dim_Sexe[CodeSexe] )
+			VAR _fa = ISFILTERED ( A_Dim_Age )
+			VAR _ag = VALUES ( A_Dim_Age[CodeAge] )
+			VAR _fc = ISFILTERED ( A_Dim_Cause )
+			VAR _ca = VALUES ( A_Dim_Cause[CodeCause] )
+			RETURN
+			    CALCULATE (
+			        [A Moyenne pondérée],
+			        A_Dim_Indicateur[CodeIndicateur] = "GHE_RATE_STD",
+			        FILTER ( ALL ( A_Dim_Sexe[CodeSexe] ), IF ( _fs, A_Dim_Sexe[CodeSexe] IN _sx, A_Dim_Sexe[CodeSexe] = "BTSX" ) ),
+			        FILTER ( ALL ( A_Dim_Age[CodeAge] ), IF ( _fa, A_Dim_Age[CodeAge] IN _ag, A_Dim_Age[CodeAge] = "ALL" ) ),
+			        FILTER ( ALL ( A_Dim_Cause[CodeCause] ), IF ( _fc, A_Dim_Cause[CodeCause] IN _ca, A_Dim_Cause[CodeCause] = "ALL" ) )
+			    )
+		formatString: #,0.0
+		displayFolder: KPI
+		lineageTag: fe8e5b2e-fa56-4596-8711-887bfcdcd8d5
+
+	measure '3-03 Part des MNT dans les décès (%)' =
+			VAR _an = MAX ( A_Dim_Date[Annee] )
+			VAR _y =
+			    CALCULATE (
+			        MAXX ( A_Fact_SanteAnnuelle, RELATED ( A_Dim_Date[Annee] ) ),
+			        A_Dim_Indicateur[CodeIndicateur] = "DTH_NCD",
+			        REMOVEFILTERS ( A_Dim_Date ),
+			        A_Dim_Date[Annee] <= _an
+			    )
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _y ),
+			        CALCULATE (
+			            [A Moyenne pondérée],
+			            A_Dim_Indicateur[CodeIndicateur] = "DTH_NCD",
+			            A_Dim_Sexe[CodeSexe] = "BTSX",
+			            A_Dim_Age[CodeAge] = "ALL",
+			            REMOVEFILTERS ( A_Dim_Date ),
+			            A_Dim_Date[Annee] = _y
+			        )
+			    )
+		formatString: #,0.0
+		displayFolder: KPI
+		lineageTag: efc9c857-38f5-4a21-9db8-9887b1d02bab
+
+	measure '3-04 Rang de la cause de décès' =
+			IF (
+			    HASONEVALUE ( A_Dim_Cause[Cause] ) && SELECTEDVALUE ( A_Dim_Cause[CodeCause] ) <> "ALL",
+			    RANKX (
+			        FILTER ( ALLSELECTED ( A_Dim_Cause[Cause] ), CALCULATE ( SELECTEDVALUE ( A_Dim_Cause[CodeCause] ) ) <> "ALL" ),
+			        [3-01 Décès par cause], , DESC, DENSE
+			    )
+			)
+		formatString: 0
+		displayFolder: KPI
+		lineageTag: 93e03a9a-ecea-4db4-b90e-2a629b2a501d
+
+	measure '3-05 Probabilité de décès prématuré MNT 30-70 ans (%)' =
+			-- Les deux sexes / tous âges par défaut ; respecte un filtre Sexe ou Âge s'il existe
+			VAR _fs = ISFILTERED ( A_Dim_Sexe )
+			VAR _sx = VALUES ( A_Dim_Sexe[CodeSexe] )
+			VAR _fa = ISFILTERED ( A_Dim_Age )
+			VAR _ag = VALUES ( A_Dim_Age[CodeAge] )
+			RETURN
+			    CALCULATE (
+			        [A Moyenne pondérée],
+			        A_Dim_Indicateur[CodeIndicateur] = "NCD_PREM",
+			        FILTER ( ALL ( A_Dim_Sexe[CodeSexe] ), IF ( _fs, A_Dim_Sexe[CodeSexe] IN _sx, A_Dim_Sexe[CodeSexe] = "BTSX" ) ),
+			        FILTER ( ALL ( A_Dim_Age[CodeAge] ), IF ( _fa, A_Dim_Age[CodeAge] IN _ag, A_Dim_Age[CodeAge] = "ALL" ) )
+			    )
+		formatString: #,0.0
+		displayFolder: KPI
+		lineageTag: a9beab53-b6c4-41c9-a0a8-58b3c6459a35
+
+	measure '3-06 Écart à la trajectoire ODD 3.4 (points)' =
+			VAR _an = MAX ( A_Dim_Date[Annee] )
+			VAR _v = CALCULATE ( [3-05 Probabilité de décès prématuré MNT 30-70 ans (%)], REMOVEFILTERS ( A_Dim_Date ), A_Dim_Date[Annee] = _an )
+			VAR _ref = CALCULATE ( [3-05 Probabilité de décès prématuré MNT 30-70 ans (%)], REMOVEFILTERS ( A_Dim_Date ), A_Dim_Date[Annee] = 2015 )
+			VAR _cible = _ref * ( 1 - ( 1 / 3 ) * ( _an - 2015 ) / 15 )
+			RETURN IF ( _an >= 2015 && NOT ISBLANK ( _v ) && NOT ISBLANK ( _ref ), _v - _cible )
+		formatString: +#,0.00;-#,0.00;0
+		displayFolder: KPI
+		lineageTag: c1a17641-3224-4484-8d9f-79856706ce52
+
+	measure '3-07 Prévalence du tabagisme (%)' =
+			-- Les deux sexes / tous âges par défaut ; respecte un filtre Sexe ou Âge s'il existe
+			VAR _fs = ISFILTERED ( A_Dim_Sexe )
+			VAR _sx = VALUES ( A_Dim_Sexe[CodeSexe] )
+			VAR _fa = ISFILTERED ( A_Dim_Age )
+			VAR _ag = VALUES ( A_Dim_Age[CodeAge] )
+			RETURN
+			    CALCULATE (
+			        [A Moyenne pondérée],
+			        A_Dim_Indicateur[CodeIndicateur] = "TOBACCO",
+			        FILTER ( ALL ( A_Dim_Sexe[CodeSexe] ), IF ( _fs, A_Dim_Sexe[CodeSexe] IN _sx, A_Dim_Sexe[CodeSexe] = "BTSX" ) ),
+			        FILTER ( ALL ( A_Dim_Age[CodeAge] ), IF ( _fa, A_Dim_Age[CodeAge] IN _ag, A_Dim_Age[CodeAge] = "ALL" ) )
+			    )
+		formatString: #,0.0
+		displayFolder: KPI
+		lineageTag: e6e7c513-4022-491e-8168-16123d545840
+
+	measure '3-08 Prévalence de l''obésité adulte (%)' =
+			-- Les deux sexes / tous âges par défaut ; respecte un filtre Sexe ou Âge s'il existe
+			VAR _fs = ISFILTERED ( A_Dim_Sexe )
+			VAR _sx = VALUES ( A_Dim_Sexe[CodeSexe] )
+			VAR _fa = ISFILTERED ( A_Dim_Age )
+			VAR _ag = VALUES ( A_Dim_Age[CodeAge] )
+			RETURN
+			    CALCULATE (
+			        [A Moyenne pondérée],
+			        A_Dim_Indicateur[CodeIndicateur] = "OBESITY",
+			        FILTER ( ALL ( A_Dim_Sexe[CodeSexe] ), IF ( _fs, A_Dim_Sexe[CodeSexe] IN _sx, A_Dim_Sexe[CodeSexe] = "BTSX" ) ),
+			        FILTER ( ALL ( A_Dim_Age[CodeAge] ), IF ( _fa, A_Dim_Age[CodeAge] IN _ag, A_Dim_Age[CodeAge] = "ALL" ) )
+			    )
+		formatString: #,0.0
+		displayFolder: KPI
+		lineageTag: 0f69b854-b5da-42e4-a498-e201d29994da
+
+	measure '3-09 Consommation d''alcool (litres/hab.)' =
+			-- Les deux sexes / tous âges par défaut ; respecte un filtre Sexe ou Âge s'il existe
+			VAR _fs = ISFILTERED ( A_Dim_Sexe )
+			VAR _sx = VALUES ( A_Dim_Sexe[CodeSexe] )
+			VAR _fa = ISFILTERED ( A_Dim_Age )
+			VAR _ag = VALUES ( A_Dim_Age[CodeAge] )
+			RETURN
+			    CALCULATE (
+			        [A Moyenne pondérée],
+			        A_Dim_Indicateur[CodeIndicateur] = "ALCOHOL",
+			        FILTER ( ALL ( A_Dim_Sexe[CodeSexe] ), IF ( _fs, A_Dim_Sexe[CodeSexe] IN _sx, A_Dim_Sexe[CodeSexe] = "BTSX" ) ),
+			        FILTER ( ALL ( A_Dim_Age[CodeAge] ), IF ( _fa, A_Dim_Age[CodeAge] IN _ag, A_Dim_Age[CodeAge] = "ALL" ) )
+			    )
+		formatString: #,0.0
+		displayFolder: KPI
+		lineageTag: 5ffaa433-ce46-486b-90ce-a2cd1bdf35d2
+
+	measure '3-10 Prévalence de la glycémie élevée (%)' =
+			-- Les deux sexes / tous âges par défaut ; respecte un filtre Sexe ou Âge s'il existe
+			VAR _fs = ISFILTERED ( A_Dim_Sexe )
+			VAR _sx = VALUES ( A_Dim_Sexe[CodeSexe] )
+			VAR _fa = ISFILTERED ( A_Dim_Age )
+			VAR _ag = VALUES ( A_Dim_Age[CodeAge] )
+			RETURN
+			    CALCULATE (
+			        [A Moyenne pondérée],
+			        A_Dim_Indicateur[CodeIndicateur] = "GLUCOSE",
+			        FILTER ( ALL ( A_Dim_Sexe[CodeSexe] ), IF ( _fs, A_Dim_Sexe[CodeSexe] IN _sx, A_Dim_Sexe[CodeSexe] = "BTSX" ) ),
+			        FILTER ( ALL ( A_Dim_Age[CodeAge] ), IF ( _fa, A_Dim_Age[CodeAge] IN _ag, A_Dim_Age[CodeAge] = "ALL" ) )
+			    )
+		formatString: #,0.0
+		displayFolder: KPI
+		lineageTag: 71418090-4df1-4696-8f78-364467dc3bcd
+
+	measure '3-11 Mortalité par suicide (/100 000)' =
+			-- Les deux sexes / tous âges par défaut ; respecte un filtre Sexe ou Âge s'il existe
+			VAR _fs = ISFILTERED ( A_Dim_Sexe )
+			VAR _sx = VALUES ( A_Dim_Sexe[CodeSexe] )
+			VAR _fa = ISFILTERED ( A_Dim_Age )
+			VAR _ag = VALUES ( A_Dim_Age[CodeAge] )
+			RETURN
+			    CALCULATE (
+			        [A Moyenne pondérée],
+			        A_Dim_Indicateur[CodeIndicateur] = "SUICIDE_RATE",
+			        FILTER ( ALL ( A_Dim_Sexe[CodeSexe] ), IF ( _fs, A_Dim_Sexe[CodeSexe] IN _sx, A_Dim_Sexe[CodeSexe] = "BTSX" ) ),
+			        FILTER ( ALL ( A_Dim_Age[CodeAge] ), IF ( _fa, A_Dim_Age[CodeAge] IN _ag, A_Dim_Age[CodeAge] = "ALL" ) )
+			    )
+		formatString: #,0.0
+		displayFolder: KPI
+		lineageTag: 62f9a2de-4086-456e-aa1d-caef164b7fac
+
+	measure '3-13 Écart hommes-femmes du taux standardisé' =
+			VAR _h = CALCULATE ( [3-02 Taux de mortalité standardisé (/100 000)], A_Dim_Sexe[CodeSexe] = "MLE" )
+			VAR _f = CALCULATE ( [3-02 Taux de mortalité standardisé (/100 000)], A_Dim_Sexe[CodeSexe] = "FMLE" )
+			RETURN IF ( NOT ISBLANK ( _h ) && NOT ISBLANK ( _f ), _h - _f )
+		formatString: +#,0.0;-#,0.0;0
+		displayFolder: KPI
+		lineageTag: 66a1e378-090f-46a9-b840-6e049ab9a441
+
+	measure '3-13b Écart hommes-femmes suicide' =
+			VAR _h = CALCULATE ( [3-11 Mortalité par suicide (/100 000)], A_Dim_Sexe[CodeSexe] = "MLE" )
+			VAR _f = CALCULATE ( [3-11 Mortalité par suicide (/100 000)], A_Dim_Sexe[CodeSexe] = "FMLE" )
+			RETURN IF ( NOT ISBLANK ( _h ) && NOT ISBLANK ( _f ), _h - _f )
+		formatString: +#,0.0;-#,0.0;0
+		displayFolder: KPI
+		lineageTag: f8e2609b-808a-421c-ad1a-a1ed7594b98a
+
+	measure '3-14 Évolution du taux standardisé sur 5 ans (%)' =
+			VAR _an = MAX ( A_Dim_Date[Annee] )
+			VAR _t = CALCULATE ( [3-02 Taux de mortalité standardisé (/100 000)], REMOVEFILTERS ( A_Dim_Date ), A_Dim_Date[Annee] = _an )
+			VAR _t5 = CALCULATE ( [3-02 Taux de mortalité standardisé (/100 000)], REMOVEFILTERS ( A_Dim_Date ), A_Dim_Date[Annee] = _an - 5 )
+			RETURN IF ( NOT ISBLANK ( _t5 ), ( DIVIDE ( _t, _t5 ) - 1 ) * 100 )
+		formatString: +#,0.0;-#,0.0;0
+		displayFolder: KPI
+		lineageTag: 2455641c-bc01-4f13-bf08-43c58c8f5962
+
+	measure 'A Valeur de l''indicateur sélectionné' =
+			-- à utiliser avec un segment sur A_Dim_Indicateur (une seule valeur)
+			-- Les deux sexes / tous âges par défaut ; respecte un filtre Sexe ou Âge s'il existe
+			VAR _fs = ISFILTERED ( A_Dim_Sexe )
+			VAR _sx = VALUES ( A_Dim_Sexe[CodeSexe] )
+			VAR _fa = ISFILTERED ( A_Dim_Age )
+			VAR _ag = VALUES ( A_Dim_Age[CodeAge] )
+			VAR _regle = SELECTEDVALUE ( A_Dim_Indicateur[RegleAgregation] )
+			RETURN
+			    IF (
+			        HASONEVALUE ( A_Dim_Indicateur[CodeIndicateur] ),
+			        CALCULATE (
+			            IF ( _regle = "SOMME", [A Somme valeur], [A Moyenne pondérée] ),
+			            FILTER ( ALL ( A_Dim_Sexe[CodeSexe] ), IF ( _fs, A_Dim_Sexe[CodeSexe] IN _sx, A_Dim_Sexe[CodeSexe] = "BTSX" ) ),
+			            FILTER ( ALL ( A_Dim_Age[CodeAge] ), IF ( _fa, A_Dim_Age[CodeAge] IN _ag, A_Dim_Age[CodeAge] = "ALL" ) )
+			        )
+			    )
+		formatString: #,0.0
+		displayFolder: Exploration
+		lineageTag: 32386a90-5453-4b0b-ab28-5532b80c194c
+
+	measure '3-03b Part des maladies transmissibles et maternelles (%)' =
+			VAR _an = MAX ( A_Dim_Date[Annee] )
+			VAR _y =
+			    CALCULATE (
+			        MAXX ( A_Fact_SanteAnnuelle, RELATED ( A_Dim_Date[Annee] ) ),
+			        A_Dim_Indicateur[CodeIndicateur] = "DTH_COMM",
+			        REMOVEFILTERS ( A_Dim_Date ),
+			        A_Dim_Date[Annee] <= _an
+			    )
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _y ),
+			        CALCULATE (
+			            [A Moyenne pondérée],
+			            A_Dim_Indicateur[CodeIndicateur] = "DTH_COMM",
+			            A_Dim_Sexe[CodeSexe] = "BTSX",
+			            A_Dim_Age[CodeAge] = "ALL",
+			            REMOVEFILTERS ( A_Dim_Date ),
+			            A_Dim_Date[Annee] = _y
+			        )
+			    )
+		lineageTag: dfb4924e-c2a8-481c-ac49-df36259e093e
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure '3-03c Part des traumatismes (%)' =
+			VAR _an = MAX ( A_Dim_Date[Annee] )
+			VAR _y =
+			    CALCULATE (
+			        MAXX ( A_Fact_SanteAnnuelle, RELATED ( A_Dim_Date[Annee] ) ),
+			        A_Dim_Indicateur[CodeIndicateur] = "DTH_INJ",
+			        REMOVEFILTERS ( A_Dim_Date ),
+			        A_Dim_Date[Annee] <= _an
+			    )
+			RETURN
+			    IF (
+			        NOT ISBLANK ( _y ),
+			        CALCULATE (
+			            [A Moyenne pondérée],
+			            A_Dim_Indicateur[CodeIndicateur] = "DTH_INJ",
+			            A_Dim_Sexe[CodeSexe] = "BTSX",
+			            A_Dim_Age[CodeAge] = "ALL",
+			            REMOVEFILTERS ( A_Dim_Date ),
+			            A_Dim_Date[Annee] = _y
+			        )
+			    )
+		lineageTag: 4d8ebd02-b0eb-4e14-b91e-215262f63618
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column A_CountryKey
+		dataType: int64
+		isHidden
+		lineageTag: 587b8d90-da19-4a2c-936b-057f9bcd0265
+		summarizeBy: none
+		sourceColumn: A_CountryKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column A_DateKey
+		dataType: int64
+		isHidden
+		lineageTag: 92ed0b5c-9d86-467e-8a6e-72ee8a38f841
+		summarizeBy: none
+		sourceColumn: A_DateKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column A_IndicatorKey
+		dataType: int64
+		isHidden
+		lineageTag: 655e29de-d499-4f99-bc7b-5e8a55647456
+		summarizeBy: none
+		sourceColumn: A_IndicatorKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column A_CauseKey
+		dataType: int64
+		isHidden
+		lineageTag: 258fec34-0791-42cd-b305-f55cacac6d41
+		summarizeBy: none
+		sourceColumn: A_CauseKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column A_SexKey
+		dataType: int64
+		isHidden
+		lineageTag: 78d08b80-05a8-4810-9980-65c52cf29d32
+		summarizeBy: none
+		sourceColumn: A_SexKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column A_AgeKey
+		dataType: int64
+		isHidden
+		lineageTag: 7fac3ba5-968a-4f69-89c2-4f38c5b87e68
+		summarizeBy: none
+		sourceColumn: A_AgeKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column A_SourceKey
+		dataType: int64
+		isHidden
+		lineageTag: 0a1587c6-39c0-4d71-b94f-efff2a68f885
+		summarizeBy: none
+		sourceColumn: A_SourceKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column Valeur
+		dataType: double
+		formatString: #,0.00
+		lineageTag: bdb2f9b1-f3ff-44a3-b694-a136370d3cd0
+		summarizeBy: none
+		sourceColumn: Valeur
+
+		annotation SummarizationSetBy = Automatic
+
+	column BorneInf
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 32bdbd15-2b73-4d70-9932-3c2905e5d621
+		summarizeBy: none
+		sourceColumn: BorneInf
+
+		annotation SummarizationSetBy = Automatic
+
+	column BorneSup
+		dataType: double
+		formatString: #,0.00
+		lineageTag: dbbaafb0-364b-45e8-8c27-848e4f938f52
+		summarizeBy: none
+		sourceColumn: BorneSup
+
+		annotation SummarizationSetBy = Automatic
+
+	column PopulationRef
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		lineageTag: 9e85aba8-00f1-479f-b16e-fcf0e4a10ed3
+		summarizeBy: none
+		sourceColumn: PopulationRef
+
+		annotation SummarizationSetBy = Automatic
+
+	column Valeur_arrondie
+		dataType: double
+		lineageTag: 0a7c86f1-ef2f-426e-9cb7-380f4aa9f20b
+		summarizeBy: sum
+		sourceColumn: Valeur_arrondie
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition A_Fact_SanteAnnuelle = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(ServeurSQL, BaseDW),
+				    Donnees = Source{[Schema="dm_sa",Item="A_Fact_SanteAnnuelle"]}[Data],
+				    Arrondi = Table.AddColumn(Donnees, "Valeur_arrondie", each if [Valeur] = null then null else Number.Round([Valeur], 1), type number)
+				in
+				    Arrondi
+
+	annotation PBI_ResultType = Table
+
+	annotation GHI_Etoile = A — Santé annuelle & mortalité
+
+	annotation PBI_NavigationStepName = Navigation
+

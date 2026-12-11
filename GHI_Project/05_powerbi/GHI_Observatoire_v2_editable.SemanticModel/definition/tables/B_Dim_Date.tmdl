@@ -1,0 +1,131 @@
+table B_Dim_Date
+	lineageTag: 3fa5d0af-22d4-4330-b606-4fe1ee30cd07
+
+	measure Trimestre = IF ( ISBLANK ( B_Dim_Date[Mois] ), BLANK (), "T" & ROUNDUP ( B_Dim_Date[Mois] / 3, 0 ) )
+		lineageTag: 65a51ee9-9bc1-409a-b889-0661c7f88252
+
+	column B_DateKey
+		dataType: int64
+		isHidden
+		lineageTag: bcb1b356-fbbb-4897-ace0-a03662766733
+		summarizeBy: none
+		sourceColumn: B_DateKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column DateComplete
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 2c883700-657a-4054-baec-f46541cecffc
+		summarizeBy: none
+		sourceColumn: DateComplete
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Annee
+		dataType: int64
+		lineageTag: 0ba386e3-4e6d-4cb2-a835-f81a8bbb5e79
+		summarizeBy: none
+		sourceColumn: Annee
+
+		annotation SummarizationSetBy = Automatic
+
+	column Mois
+		dataType: int64
+		lineageTag: 3d3e1c8d-16db-4ed0-ae1e-9828d81c3834
+		summarizeBy: none
+		sourceColumn: Mois
+
+		annotation SummarizationSetBy = Automatic
+
+	column NomMois
+		dataType: string
+		lineageTag: 91be43e7-a6e8-4976-8dca-eb630786af6b
+		summarizeBy: none
+		sourceColumn: NomMois
+		sortByColumn: Mois
+
+		annotation SummarizationSetBy = Automatic
+
+	column SemaineISO
+		dataType: int64
+		lineageTag: f7f08c8a-de2c-4043-a6d5-89d2fbe6f9c8
+		summarizeBy: none
+		sourceColumn: SemaineISO
+
+		annotation SummarizationSetBy = Automatic
+
+	column AnneeISO
+		dataType: int64
+		lineageTag: 16c877e1-6914-4e6a-9fd3-cfaf1a85fe5a
+		summarizeBy: none
+		sourceColumn: AnneeISO
+
+		annotation SummarizationSetBy = Automatic
+
+	column AnneeSemaine
+		dataType: string
+		lineageTag: a27dab28-3fa1-4976-99ba-c3c6dc04ba31
+		summarizeBy: none
+		sourceColumn: AnneeSemaine
+
+		annotation SummarizationSetBy = Automatic
+
+	column SaisonHN
+		dataType: string
+		lineageTag: a00efa15-b33e-4434-b9c2-ae9662d9742b
+		summarizeBy: none
+		sourceColumn: SaisonHN
+
+		annotation SummarizationSetBy = Automatic
+
+	column PhasePandemique
+		dataType: string
+		lineageTag: 733ae0a2-e718-4fc2-939b-bd929ce10053
+		summarizeBy: none
+		sourceColumn: PhasePandemique
+
+		annotation SummarizationSetBy = Automatic
+
+	column Saison
+		dataType: string
+		lineageTag: 7b278f87-84dd-4223-89a5-cb684cf7bdfa
+		summarizeBy: none
+		sourceColumn: Saison
+
+		annotation SummarizationSetBy = Automatic
+
+	column AnneeMois
+		dataType: string
+		lineageTag: 97a5682a-94a5-4a5b-b9d5-2b4743a0f932
+		summarizeBy: none
+		sourceColumn: AnneeMois
+
+		annotation SummarizationSetBy = Automatic
+
+	partition B_Dim_Date = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(ServeurSQL, BaseDW),
+				    Donnees = Source{[Schema="dm_ep",Item="B_Dim_Date"]}[Data],
+				    Saison = Table.AddColumn(Donnees, "Saison", each
+				        if [Mois] = null then "Inconnue"
+				        else if [Mois] >= 3 and [Mois] <= 5 then "Printemps"
+				        else if [Mois] >= 6 and [Mois] <= 8 then "Été"
+				        else if [Mois] >= 9 and [Mois] <= 11 then "Automne"
+				        else "Hiver", type text),
+				    AnneeMois = Table.AddColumn(Saison, "AnneeMois", each
+				        if [Annee] = null or [Mois] = null then null
+				        else Text.From([Annee]) & "-" & Text.PadStart(Text.From([Mois]), 2, "0"), type text)
+				in
+				    AnneeMois
+
+	annotation PBI_ResultType = Table
+
+	annotation GHI_Etoile = B — Épidémies
+
+	annotation PBI_NavigationStepName = Navigation
+

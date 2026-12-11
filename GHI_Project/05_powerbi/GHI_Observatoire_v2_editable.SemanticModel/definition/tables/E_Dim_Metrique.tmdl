@@ -1,0 +1,57 @@
+table E_Dim_Metrique
+	lineageTag: c8a7c00c-f844-4032-829b-e8302f5d7f12
+
+	column E_IndicatorKey
+		dataType: int64
+		isHidden
+		lineageTag: e1b8a974-9893-4313-89e1-75fd6fd8ca3d
+		summarizeBy: none
+		sourceColumn: E_IndicatorKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column CodeMetrique
+		dataType: string
+		lineageTag: 641c201c-9341-46b0-96a7-d3d98085044e
+		summarizeBy: none
+		sourceColumn: CodeMetrique
+
+		annotation SummarizationSetBy = Automatic
+
+	column Metrique
+		dataType: string
+		lineageTag: be3261e1-7824-46e3-b9bf-ac3cab99d76b
+		summarizeBy: none
+		sourceColumn: Metrique
+
+		annotation SummarizationSetBy = Automatic
+
+	column Unite
+		dataType: string
+		lineageTag: bb835f88-91a4-4ac1-922f-5a3bfa681a38
+		summarizeBy: none
+		sourceColumn: Unite
+
+		annotation SummarizationSetBy = Automatic
+
+	column FamilleMetrique
+		dataType: string
+		lineageTag: 1b0d4d41-df3f-462c-a9b5-6387f96aa63d
+		summarizeBy: none
+		sourceColumn: FamilleMetrique
+
+		annotation SummarizationSetBy = Automatic
+
+	partition E_Dim_Metrique = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(ServeurSQL, BaseDW),
+				    Donnees = Source{[Schema="dm_ml",Item="E_Dim_Metrique"]}[Data]
+				in
+				    Donnees
+
+	annotation PBI_ResultType = Table
+
+	annotation GHI_Etoile = E — Profils pays & prévision
+

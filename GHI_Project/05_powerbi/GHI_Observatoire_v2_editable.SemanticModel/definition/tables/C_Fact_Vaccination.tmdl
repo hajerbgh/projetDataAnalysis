@@ -1,0 +1,215 @@
+table C_Fact_Vaccination
+	lineageTag: 09c199ab-d1df-4799-990e-02ed4c7cf9fe
+
+	measure 'C Somme valeur' = SUM ( C_Fact_Vaccination[Valeur] )
+		formatString: #,0.0
+		isHidden
+		displayFolder: _Base
+		lineageTag: 524d50a6-d604-49dd-b215-eabb230e7e69
+
+	measure '5-01 Taux de couverture vaccinale (%)' =
+			-- moyenne pondérée par les nourrissons survivants (proxy) ; simple moyenne si poids absent
+			CALCULATE (
+			    VAR _num = SUMX ( C_Fact_Vaccination, C_Fact_Vaccination[Valeur] * C_Fact_Vaccination[PopCibleRef] )
+			    VAR _den = SUMX ( FILTER ( C_Fact_Vaccination, NOT ISBLANK ( C_Fact_Vaccination[PopCibleRef] ) ), C_Fact_Vaccination[PopCibleRef] )
+			    RETURN IF ( _den > 0, DIVIDE ( _num, _den ), AVERAGE ( C_Fact_Vaccination[Valeur] ) ),
+			    C_Dim_Metrique[CodeMetrique] = "COVERAGE_PCT"
+			)
+		formatString: #,0.0
+		displayFolder: KPI
+		lineageTag: 34a6e7b1-4d6b-4ecf-b310-d10e9fdeb275
+
+	measure '5-02 Couverture COVID-19 complète (%)' =
+			VAR _t =
+			    ADDCOLUMNS (
+			        VALUES ( C_Dim_Pays[ISO3] ),
+			        "@pf", CALCULATE ( LASTNONBLANKVALUE ( C_Dim_Date[DateComplete], SUM ( C_Fact_Vaccination[Valeur] ) ), C_Dim_Metrique[CodeMetrique] = "COVID_PEOPLE_FULLY" ),
+			        "@pop", CALCULATE ( MAX ( C_Fact_Vaccination[PopulationRef] ), C_Dim_Metrique[CodeMetrique] = "COVID_PEOPLE_FULLY" )
+			    )
+			VAR _ok = FILTER ( _t, NOT ISBLANK ( [@pf] ) && [@pop] > 0 )
+			RETURN DIVIDE ( SUMX ( _ok, [@pf] ), SUMX ( _ok, [@pop] ) ) * 100
+		formatString: #,0.0
+		displayFolder: KPI
+		lineageTag: 3435f9c5-05eb-4e2e-9f07-e9cc9ccfb005
+
+	measure '5-03 Population vaccinée estimée' =
+			VAR _an = MAX ( C_Dim_Date[Annee] )
+			RETURN
+			    CALCULATE (
+			        SUMX ( C_Fact_Vaccination, C_Fact_Vaccination[Valeur] / 100 * C_Fact_Vaccination[PopCibleRef] ),
+			        C_Dim_Metrique[CodeMetrique] = "COVERAGE_PCT",
+			        REMOVEFILTERS ( C_Dim_Date ), C_Dim_Date[Annee] = _an
+			    )
+		formatString: #,0
+		displayFolder: KPI
+		lineageTag: 73e71b36-ac96-49e7-b5f4-1379106d29ea
+
+	measure '5-04 Doses COVID-19 administrées' = CALCULATE ( [C Somme valeur], C_Dim_Metrique[CodeMetrique] = "COVID_DOSES_NEW" )
+		formatString: #,0
+		displayFolder: KPI
+		lineageTag: e7d2b08e-077e-42ea-8a6a-29d6c46af623
+
+	measure '5-05 Écart à la cible (points)' =
+			IF ( HASONEVALUE ( C_Dim_Antigene[CodeAntigene] ),
+			    VAR _v = [5-01 Taux de couverture vaccinale (%)]
+			    RETURN IF ( NOT ISBLANK ( _v ), _v - SELECTEDVALUE ( C_Dim_Antigene[CiblePct] ) ) )
+		formatString: +#,0.0;-#,0.0;0
+		displayFolder: KPI
+		lineageTag: 866521e7-b4a2-4f11-8fda-e925a3a57da1
+
+	measure '5-06 Pays sous la cible' = COUNTROWS ( FILTER ( VALUES ( C_Dim_Pays[ISO3] ), [5-05 Écart à la cible (points)] < 0 ) )
+		formatString: #,0
+		displayFolder: KPI
+		lineageTag: 0f06b83d-031d-4320-9633-a632955832ac
+
+	measure '5-06b Part des pays sous la cible (%)' =
+			VAR _n = COUNTROWS ( FILTER ( VALUES ( C_Dim_Pays[ISO3] ), NOT ISBLANK ( [5-01 Taux de couverture vaccinale (%)] ) ) )
+			RETURN DIVIDE ( [5-06 Pays sous la cible], _n ) * 100
+		formatString: #,0.0
+		displayFolder: KPI
+		lineageTag: 35933d33-de69-4e62-9c81-83ecc18e6019
+
+	measure '5-07 Enfants zéro dose (proxy)' =
+			VAR _an = MAX ( C_Dim_Date[Annee] )
+			RETURN
+			    CALCULATE (
+			        SUMX ( C_Fact_Vaccination, C_Fact_Vaccination[PopCibleRef] * ( 1 - C_Fact_Vaccination[Valeur] / 100 ) ),
+			        C_Dim_Metrique[CodeMetrique] = "COVERAGE_PCT",
+			        C_Dim_Antigene[CodeAntigene] = "DTP1",
+			        REMOVEFILTERS ( C_Dim_Date ), C_Dim_Date[Annee] = _an
+			    )
+		formatString: #,0
+		displayFolder: KPI
+		lineageTag: 44450c89-8d58-43f3-a7d6-10fa3e173bf0
+
+	measure '5-08 Variation annuelle de la couverture (points)' =
+			VAR _an = MAX ( C_Dim_Date[Annee] )
+			VAR _v = CALCULATE ( [5-01 Taux de couverture vaccinale (%)], REMOVEFILTERS ( C_Dim_Date ), C_Dim_Date[Annee] = _an )
+			VAR _p = CALCULATE ( [5-01 Taux de couverture vaccinale (%)], REMOVEFILTERS ( C_Dim_Date ), C_Dim_Date[Annee] = _an - 1 )
+			RETURN IF ( NOT ISBLANK ( _v ) && NOT ISBLANK ( _p ), _v - _p )
+		formatString: +#,0.0;-#,0.0;0
+		displayFolder: KPI
+		lineageTag: beb8bfff-b144-4f88-8591-a165c92f2c75
+
+	measure '5-09 Variation depuis 2019 (points)' =
+			VAR _an = MAX ( C_Dim_Date[Annee] )
+			VAR _v = CALCULATE ( [5-01 Taux de couverture vaccinale (%)], REMOVEFILTERS ( C_Dim_Date ), C_Dim_Date[Annee] = _an )
+			VAR _r = CALCULATE ( [5-01 Taux de couverture vaccinale (%)], REMOVEFILTERS ( C_Dim_Date ), C_Dim_Date[Annee] = 2019 )
+			RETURN IF ( NOT ISBLANK ( _v ) && NOT ISBLANK ( _r ), _v - _r )
+		formatString: +#,0.0;-#,0.0;0
+		displayFolder: KPI
+		lineageTag: d12549de-908d-455b-84be-041e91d3f9f1
+
+	measure '5-10 Classement des pays' =
+			IF ( HASONEVALUE ( C_Dim_Pays[Pays] ) && NOT ISBLANK ( [5-01 Taux de couverture vaccinale (%)] ),
+			    RANKX ( ALLSELECTED ( C_Dim_Pays[Pays] ), [5-01 Taux de couverture vaccinale (%)], , DESC, DENSE ) )
+		formatString: 0
+		displayFolder: KPI
+		lineageTag: 3ecbe55d-9445-497d-a42f-7bdb9a1d3416
+
+	measure '5-11 Taux d''abandon DTP1 → DTP3 (%)' =
+			VAR _d1 = CALCULATE ( [5-01 Taux de couverture vaccinale (%)], C_Dim_Antigene[CodeAntigene] = "DTP1" )
+			VAR _d3 = CALCULATE ( [5-01 Taux de couverture vaccinale (%)], C_Dim_Antigene[CodeAntigene] = "DTP3" )
+			RETURN IF ( NOT ISBLANK ( _d1 ) && NOT ISBLANK ( _d3 ), DIVIDE ( _d1 - _d3, _d1 ) * 100 )
+		formatString: #,0.0
+		displayFolder: KPI
+		lineageTag: be12b3f7-e0b9-454b-8633-95c87dd7566a
+
+	column C_CountryKey
+		dataType: int64
+		isHidden
+		lineageTag: 17b007b3-9fec-425c-8793-b1e14e1a7a28
+		summarizeBy: none
+		sourceColumn: C_CountryKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column C_DateKey
+		dataType: int64
+		isHidden
+		lineageTag: 19fc3d6e-de86-4c92-b099-f6ccdf534924
+		summarizeBy: none
+		sourceColumn: C_DateKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column C_AntigenKey
+		dataType: int64
+		isHidden
+		lineageTag: e276fd88-e5e7-4249-88d9-ba6989d604c4
+		summarizeBy: none
+		sourceColumn: C_AntigenKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column C_IndicatorKey
+		dataType: int64
+		isHidden
+		lineageTag: 8a01e5d8-1ac4-4697-bdef-4a5962233ce3
+		summarizeBy: none
+		sourceColumn: C_IndicatorKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column C_SourceKey
+		dataType: int64
+		isHidden
+		lineageTag: cb9795d8-4163-4746-a2f3-b79d054faadd
+		summarizeBy: none
+		sourceColumn: C_SourceKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column Valeur
+		dataType: double
+		formatString: #,0.00
+		lineageTag: dd5b0203-6541-40f6-b713-f2d99b23596c
+		summarizeBy: none
+		sourceColumn: Valeur
+
+		annotation SummarizationSetBy = Automatic
+
+	column PopulationRef
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		lineageTag: c0ecf2e1-a65f-48e7-a8bb-4ca1b5778dc5
+		summarizeBy: none
+		sourceColumn: PopulationRef
+
+		annotation SummarizationSetBy = Automatic
+
+	column PopCibleRef
+		dataType: double
+		isHidden
+		formatString: #,0.00
+		lineageTag: ef4a861d-18db-41ca-9e30-f4f53d584ef4
+		summarizeBy: none
+		sourceColumn: PopCibleRef
+
+		annotation SummarizationSetBy = Automatic
+
+	column NiveauCouverture
+		dataType: string
+		lineageTag: 234ef3b8-b073-4034-ae63-5ab32d3ac921
+		summarizeBy: none
+		sourceColumn: NiveauCouverture
+
+		annotation SummarizationSetBy = Automatic
+
+	partition C_Fact_Vaccination = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(ServeurSQL, BaseDW),
+				    Donnees = Source{[Schema="dm_va",Item="C_Fact_Vaccination"]}[Data],
+				    Niveau = Table.AddColumn(Donnees, "NiveauCouverture", each if [Valeur] = null then "Inconnu" else if [Valeur] < 80 then "Faible (<80 %)" else if [Valeur] < 95 then "Moyenne (80-95 %)" else "Élevée (≥95 %)", type text)
+				in
+				    Niveau
+
+	annotation PBI_ResultType = Table
+
+	annotation GHI_Etoile = C — Vaccination
+
+	annotation PBI_NavigationStepName = Navigation
+

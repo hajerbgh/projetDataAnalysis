@@ -1,0 +1,4 @@
+expression ServeurSQL = "localhost" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+
+expression BaseDW = "GHI_DW" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+

@@ -1,0 +1,65 @@
+table B_Dim_Metrique
+	lineageTag: c68731c7-f51b-48ae-8543-d568a2733dd3
+
+	column B_IndicatorKey
+		dataType: int64
+		isHidden
+		lineageTag: c4108a98-2f7e-4059-ae4b-2bb2d39abfb4
+		summarizeBy: none
+		sourceColumn: B_IndicatorKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column CodeMetrique
+		dataType: string
+		lineageTag: 562e389b-9c2c-472b-9d74-4153aef33c6a
+		summarizeBy: none
+		sourceColumn: CodeMetrique
+
+		annotation SummarizationSetBy = Automatic
+
+	column Metrique
+		dataType: string
+		lineageTag: 20ac110f-9367-48d9-988a-972e30a40eda
+		summarizeBy: none
+		sourceColumn: Metrique
+
+		annotation SummarizationSetBy = Automatic
+
+	column Unite
+		dataType: string
+		lineageTag: a4fde014-6dd6-489f-8e75-1f9f7bd25f3a
+		summarizeBy: none
+		sourceColumn: Unite
+
+		annotation SummarizationSetBy = Automatic
+
+	column FamilleMetrique
+		dataType: string
+		lineageTag: 891443f8-27de-4b28-b422-80bad74907b3
+		summarizeBy: none
+		sourceColumn: FamilleMetrique
+
+		annotation SummarizationSetBy = Automatic
+
+	column Periodicite
+		dataType: string
+		lineageTag: b45c9c4c-2584-4520-b4d4-e02fa18e4783
+		summarizeBy: none
+		sourceColumn: Periodicite
+
+		annotation SummarizationSetBy = Automatic
+
+	partition B_Dim_Metrique = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(ServeurSQL, BaseDW),
+				    Donnees = Source{[Schema="dm_ep",Item="B_Dim_Metrique"]}[Data]
+				in
+				    Donnees
+
+	annotation PBI_ResultType = Table
+
+	annotation GHI_Etoile = B — Épidémies
+

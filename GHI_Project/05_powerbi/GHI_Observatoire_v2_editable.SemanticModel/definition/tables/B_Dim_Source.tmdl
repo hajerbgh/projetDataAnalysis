@@ -1,0 +1,68 @@
+table B_Dim_Source
+	lineageTag: b338763a-bc78-46d6-abd1-47396a63298b
+
+	column B_SourceKey
+		dataType: int64
+		isHidden
+		lineageTag: 9050de35-f219-4ddf-b225-3c0331a2feab
+		summarizeBy: none
+		sourceColumn: B_SourceKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column Organisme
+		dataType: string
+		lineageTag: df2c5619-b50c-4f90-90de-87702e1dab51
+		summarizeBy: none
+		sourceColumn: Organisme
+
+		annotation SummarizationSetBy = Automatic
+
+	column JeuDeDonnees
+		dataType: string
+		lineageTag: a51f790f-5543-42a8-b432-ebf137fbcced
+		summarizeBy: none
+		sourceColumn: JeuDeDonnees
+
+		annotation SummarizationSetBy = Automatic
+
+	column URL
+		dataType: string
+		lineageTag: 97151b96-208e-47e7-ab7d-98f1ff8a44af
+		summarizeBy: none
+		sourceColumn: URL
+
+		annotation SummarizationSetBy = Automatic
+
+	column VersionDonnees
+		dataType: string
+		lineageTag: c469e99a-b9fa-43d7-bd77-3397f1daba50
+		summarizeBy: none
+		sourceColumn: VersionDonnees
+
+		annotation SummarizationSetBy = Automatic
+
+	column DateExtraction
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 3b5c4703-3520-470b-9b32-448a8300866e
+		summarizeBy: none
+		sourceColumn: DateExtraction
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition B_Dim_Source = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(ServeurSQL, BaseDW),
+				    Donnees = Source{[Schema="dm_ep",Item="B_Dim_Source"]}[Data]
+				in
+				    Donnees
+
+	annotation PBI_ResultType = Table
+
+	annotation GHI_Etoile = B — Épidémies
+

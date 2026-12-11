@@ -1,0 +1,19 @@
+2026-11-28 20:02:35,562 INFO    === Extraction GHI -> C:\GHI\data\raw
+2026-11-28 20:02:35,566 INFO    Catalogue : 65 indicateurs
+2026-11-28 20:02:36,740 INFO    WB  POP            <- SP.POP.TOTL              9396 lignes
+2026-11-28 20:04:01,384 INFO    WB  CDR            <- SP.DYN.CDRT.IN           9135 lignes
+2026-11-28 20:05:16,358 INFO    WB  CBR            <- SP.DYN.CBRT.IN           9135 lignes
+2026-11-28 20:05:16,712 INFO    WB  IMR            <- SP.DYN.IMRT.IN           8400 lignes
+2026-11-28 20:06:00,743 INFO    WB  DTH_NCD        <- SH.DTH.NCOM.ZS           1374 lignes
+2026-11-28 20:07:19,255 INFO    WB  DTH_COMM       <- SH.DTH.COMM.ZS           1374 lignes
+2026-11-28 20:09:32,500 INFO    WB  DTH_INJ        <- SH.DTH.INJR.ZS           1374 lignes
+2026-11-28 20:09:32,861 INFO    WB  CHE_GDP        <- SH.XPD.CHEX.GD.ZS        5620 lignes
+2026-11-28 20:11:07,913 INFO    WB  CHE_PC         <- SH.XPD.CHEX.PC.CD        5617 lignes
+2026-11-28 20:11:17,142 INFO    WB  OOP_CHE        <- SH.XPD.OOPC.CH.ZS        5620 lignes
+2026-11-28 20:11:17,521 INFO    WB  GDP_PC_PPP     <- NY.GDP.PCAP.PP.KD        8561 lignes
+2026-11-28 20:11:20,772 INFO    WB  BEDS           <- SH.MED.BEDS.ZS           4564 lignes
+2026-11-28 20:11:22,478 INFO    WB  PHYS           <- SH.MED.PHYS.ZS           4037 lignes
+2026-11-28 20:13:08,935 INFO    WB  NURSES         <- SH.MED.NUMW.P3           3536 lignes
+2026-11-28 20:13:09,178 INFO      -> wb_values.csv : 77743 lignes
+2026-11-28 20:13:09,199 INFO      -> sources_manifest.csv : 1 lignes
+2026-11-28 20:13:09,200 INFO    === Extraction terminée

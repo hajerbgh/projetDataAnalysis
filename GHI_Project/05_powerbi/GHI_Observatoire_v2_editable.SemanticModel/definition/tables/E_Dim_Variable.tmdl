@@ -1,0 +1,73 @@
+table E_Dim_Variable
+	lineageTag: d8279e97-8d66-4dc0-afdf-36278b2b4a47
+
+	column E_FeatureKey
+		dataType: int64
+		isHidden
+		lineageTag: 76f40483-dcd1-416e-b4a2-f91bcf87653b
+		summarizeBy: none
+		sourceColumn: E_FeatureKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column CodeVariable
+		dataType: string
+		lineageTag: fc7046d0-9ba6-4de3-9910-09ffcf38bc56
+		summarizeBy: none
+		sourceColumn: CodeVariable
+
+		annotation SummarizationSetBy = Automatic
+
+	column Variable
+		dataType: string
+		lineageTag: 2a33826a-ec70-4034-ba6a-40c3a0d7f76a
+		summarizeBy: none
+		sourceColumn: Variable
+
+		annotation SummarizationSetBy = Automatic
+
+	column FamilleVariable
+		dataType: string
+		lineageTag: 57449f88-dc26-4814-b2d0-5172d2422bc3
+		summarizeBy: none
+		sourceColumn: FamilleVariable
+
+		annotation SummarizationSetBy = Automatic
+
+	column Unite
+		dataType: string
+		lineageTag: 80b66618-e42f-45c4-a676-323eca0ab4e8
+		summarizeBy: none
+		sourceColumn: Unite
+
+		annotation SummarizationSetBy = Automatic
+
+	column Definition
+		dataType: string
+		lineageTag: da404da2-da18-40b0-8f3c-78dfb85d892c
+		summarizeBy: none
+		sourceColumn: Definition
+
+		annotation SummarizationSetBy = Automatic
+
+	column JeuVariables
+		dataType: string
+		lineageTag: 8d2fcbbe-8072-4f01-81a6-16cbf1a0afc0
+		summarizeBy: none
+		sourceColumn: JeuVariables
+
+		annotation SummarizationSetBy = Automatic
+
+	partition E_Dim_Variable = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(ServeurSQL, BaseDW),
+				    Donnees = Source{[Schema="dm_ml",Item="E_Dim_Variable"]}[Data]
+				in
+				    Donnees
+
+	annotation PBI_ResultType = Table
+
+	annotation GHI_Etoile = E — Profils pays & prévision
+

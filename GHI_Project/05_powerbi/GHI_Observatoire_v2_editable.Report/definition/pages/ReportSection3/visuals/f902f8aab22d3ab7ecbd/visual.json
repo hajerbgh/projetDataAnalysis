@@ -1,0 +1,35 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.9.0/schema.json",
+  "name": "f902f8aab22d3ab7ecbd",
+  "position": {
+    "x": 20,
+    "y": 690,
+    "z": 18000,
+    "height": 24,
+    "width": 1240
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Routine : couverture estimée par pays (OMS GHO), cibles 90 % (DTC) et 95 % (rougeole). Zéro dose = enfants sans DTC1 (estimation). COVID-19 : cumul par pays (Our World in Data).",
+                    "textStyle": {
+                      "fontSize": "9pt"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

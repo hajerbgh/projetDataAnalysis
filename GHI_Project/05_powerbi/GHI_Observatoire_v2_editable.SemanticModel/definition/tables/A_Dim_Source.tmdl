@@ -1,0 +1,68 @@
+table A_Dim_Source
+	lineageTag: d4dc5797-4057-4817-971f-56cb3cab833a
+
+	column A_SourceKey
+		dataType: int64
+		isHidden
+		lineageTag: 1efafdab-b015-43c0-be6a-54b9c91a2b17
+		summarizeBy: none
+		sourceColumn: A_SourceKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column Organisme
+		dataType: string
+		lineageTag: e3815e18-9df9-42e5-a67f-c20257e336ef
+		summarizeBy: none
+		sourceColumn: Organisme
+
+		annotation SummarizationSetBy = Automatic
+
+	column JeuDeDonnees
+		dataType: string
+		lineageTag: aef7ffe6-df55-4dee-bbe0-50a38db03344
+		summarizeBy: none
+		sourceColumn: JeuDeDonnees
+
+		annotation SummarizationSetBy = Automatic
+
+	column URL
+		dataType: string
+		lineageTag: e571283c-3cbf-4635-9de8-d9beba17e40a
+		summarizeBy: none
+		sourceColumn: URL
+
+		annotation SummarizationSetBy = Automatic
+
+	column VersionDonnees
+		dataType: string
+		lineageTag: 0c0fc5ee-0226-4188-86b3-da503401d848
+		summarizeBy: none
+		sourceColumn: VersionDonnees
+
+		annotation SummarizationSetBy = Automatic
+
+	column DateExtraction
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 739dc53e-dd67-4798-b7d0-030ea068ed7d
+		summarizeBy: none
+		sourceColumn: DateExtraction
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition A_Dim_Source = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(ServeurSQL, BaseDW),
+				    Donnees = Source{[Schema="dm_sa",Item="A_Dim_Source"]}[Data]
+				in
+				    Donnees
+
+	annotation PBI_ResultType = Table
+
+	annotation GHI_Etoile = A — Santé annuelle & mortalité
+

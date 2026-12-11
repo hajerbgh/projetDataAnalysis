@@ -1,0 +1,76 @@
+table C_Dim_Date
+	lineageTag: 5a4783f0-0105-4442-b8a0-f5c2dfec2c4c
+
+	column C_DateKey
+		dataType: int64
+		isHidden
+		lineageTag: 36b3f34c-c22e-40c1-93ec-b43bb1512837
+		summarizeBy: none
+		sourceColumn: C_DateKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column DateComplete
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 4e319316-c966-49ea-9c68-049531242871
+		summarizeBy: none
+		sourceColumn: DateComplete
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Annee
+		dataType: int64
+		lineageTag: f962b677-ab4a-400d-bd67-ad074cb2468c
+		summarizeBy: none
+		sourceColumn: Annee
+
+		annotation SummarizationSetBy = Automatic
+
+	column Mois
+		dataType: int64
+		lineageTag: d5d8b30f-ae0c-4665-b646-073a9c0837cd
+		summarizeBy: none
+		sourceColumn: Mois
+
+		annotation SummarizationSetBy = Automatic
+
+	column SemaineISO
+		dataType: int64
+		lineageTag: 3c26b164-aae8-4ede-8383-487cc63a01f5
+		summarizeBy: none
+		sourceColumn: SemaineISO
+
+		annotation SummarizationSetBy = Automatic
+
+	column AnneeSemaine
+		dataType: string
+		lineageTag: cacb11b3-3692-4d2b-b28a-b1a64ca69c88
+		summarizeBy: none
+		sourceColumn: AnneeSemaine
+
+		annotation SummarizationSetBy = Automatic
+
+	column PhasePandemique
+		dataType: string
+		lineageTag: f4b9366c-0a64-4e27-b1b7-cd615951aa79
+		summarizeBy: none
+		sourceColumn: PhasePandemique
+
+		annotation SummarizationSetBy = Automatic
+
+	partition C_Dim_Date = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(ServeurSQL, BaseDW),
+				    Donnees = Source{[Schema="dm_va",Item="C_Dim_Date"]}[Data]
+				in
+				    Donnees
+
+	annotation PBI_ResultType = Table
+
+	annotation GHI_Etoile = C — Vaccination
+

@@ -1,0 +1,65 @@
+table C_Dim_Pays
+	lineageTag: 49ba5f57-7102-4958-bb30-5f91786666f8
+
+	column C_CountryKey
+		dataType: int64
+		isHidden
+		lineageTag: 98226dd3-a8f1-41cf-84c8-82a15193e9ec
+		summarizeBy: none
+		sourceColumn: C_CountryKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column ISO3
+		dataType: string
+		lineageTag: 47aaa054-9506-4169-bbeb-5dd33991cafa
+		summarizeBy: none
+		sourceColumn: ISO3
+
+		annotation SummarizationSetBy = Automatic
+
+	column Pays
+		dataType: string
+		lineageTag: 35ec31b4-2b3a-4607-8b81-c9ce8dfb1a68
+		summarizeBy: none
+		sourceColumn: Pays
+
+		annotation SummarizationSetBy = Automatic
+
+	column RegionOMS
+		dataType: string
+		lineageTag: a571a6f9-4d6c-4a7c-9ac1-b513267e3d40
+		summarizeBy: none
+		sourceColumn: RegionOMS
+
+		annotation SummarizationSetBy = Automatic
+
+	column RegionBM
+		dataType: string
+		lineageTag: b93c8453-b352-440a-8d8f-73fa6baa0c81
+		summarizeBy: none
+		sourceColumn: RegionBM
+
+		annotation SummarizationSetBy = Automatic
+
+	column GroupeRevenu
+		dataType: string
+		lineageTag: a90722bd-62e5-4d18-9c52-ccac41bf8c60
+		summarizeBy: none
+		sourceColumn: GroupeRevenu
+
+		annotation SummarizationSetBy = Automatic
+
+	partition C_Dim_Pays = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(ServeurSQL, BaseDW),
+				    Donnees = Source{[Schema="dm_va",Item="C_Dim_Pays"]}[Data]
+				in
+				    Donnees
+
+	annotation PBI_ResultType = Table
+
+	annotation GHI_Etoile = C — Vaccination
+

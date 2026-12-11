@@ -1,0 +1,359 @@
+# GHI Observatoire — correctifs DAX (à coller dans Power BI Desktop)
+
+Ces mesures sont la cause des valeurs vides restantes. Le fichier `.pbix` ne permet pas de modifier le modèle de données hors de Desktop, donc je te les donne prêtes à coller.
+
+**Comment faire :** Desktop → vue *Modèle* ou *Rapport* → clique sur la mesure existante dans le volet *Données* → remplace toute l'expression dans la barre de formule par le code ci-dessous (le nom de la mesure ne change pas, les visuels restent liés).
+
+---
+
+## Page 2 — Équipements
+
+**Problème :** `D Dernière valeur (indicateur sélectionné)` renvoie vide tant que le segment *Indicateur* n'a pas exactement une valeur (`HASONEVALUE`). Carte et tableau étaient donc vides par défaut. Cette version retombe sur les lits d'hôpital si rien n'est choisi.
+
+```dax
+D Dernière valeur (indicateur sélectionné) =
+VAR _code = SELECTEDVALUE ( D_Dim_Indicateur[CodeIndicateur], "BEDS" )
+VAR _an = MAX ( D_Dim_Date[Annee] )
+VAR _t =
+    ADDCOLUMNS (
+        ADDCOLUMNS (
+            VALUES ( D_Dim_Pays[ISO3] ),
+            "@a", CALCULATE (
+                    MAXX ( D_Fact_SystemesSante, RELATED ( D_Dim_Date[Annee] ) ),
+                    REMOVEFILTERS ( D_Dim_Indicateur ), D_Dim_Indicateur[CodeIndicateur] = _code,
+                    REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] <= _an
+                )
+        ),
+        "@v", VAR _y = [@a] RETURN CALCULATE (
+                    AVERAGE ( D_Fact_SystemesSante[Valeur] ),
+                    REMOVEFILTERS ( D_Dim_Indicateur ), D_Dim_Indicateur[CodeIndicateur] = _code,
+                    REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] = _y
+                ),
+        "@w", VAR _y = [@a] RETURN CALCULATE (
+                    MAX ( D_Fact_SystemesSante[PopulationRef] ),
+                    REMOVEFILTERS ( D_Dim_Indicateur ), D_Dim_Indicateur[CodeIndicateur] = _code,
+                    REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] = _y
+                )
+    )
+VAR _ok = FILTER ( _t, NOT ISBLANK ( [@v] ) )
+VAR _den = SUMX ( _ok, [@w] )
+RETURN
+    IF ( _den > 0, DIVIDE ( SUMX ( _ok, [@v] * [@w] ), _den ), AVERAGEX ( _ok, [@v] ) )
+```
+
+Optionnel — la carte référençait une mesure `Titre carte équipements` qui n'existe pas dans le modèle. J'ai mis un titre fixe dans le v2 ; pour un titre dynamique :
+
+```dax
+Titre carte équipements =
+"Carte mondiale — " & SELECTEDVALUE ( D_Dim_Indicateur[Indicateur], "Lits d'hôpital pour 1 000 habitants" )
+```
+
+---
+
+## Page 3 — Maladies chroniques
+
+**Problème :** les mesures `3-06` et `1-06` prennent `MAX ( A_Dim_Date[Annee] )`. Sans filtre d'année, la table de dates monte jusqu'à **2030** (projections tabac), alors que `NCD_PREM` s'arrête en 2023 et `POP` en 2025 : la valeur de 2030 n'existe pas, donc vide. Les cartes tabac/obésité/alcool/suicide mélangeaient aussi toutes les années (2030 inclus).
+
+Les mesures ci-dessous prennent **la dernière année disponible pour l'indicateur, dans la limite du filtre d'année** (et ≤ 2025 pour exclure les projections). Avec une année sur l'axe d'un graphique, elles restent calculées année par année.
+
+### 3-05 Probabilité de décès prématuré MNT 30-70 ans (%)
+```dax
+3-05 Probabilité de décès prématuré MNT 30-70 ans (%) =
+VAR _fs = ISFILTERED ( A_Dim_Sexe )
+VAR _sx = VALUES ( A_Dim_Sexe[CodeSexe] )
+VAR _fa = ISFILTERED ( A_Dim_Age )
+VAR _ag = VALUES ( A_Dim_Age[CodeAge] )
+VAR _y =
+    CALCULATE (
+        MAXX ( A_Fact_SanteAnnuelle, RELATED ( A_Dim_Date[Annee] ) ),
+        A_Dim_Indicateur[CodeIndicateur] = "NCD_PREM",
+        KEEPFILTERS ( A_Dim_Date[Annee] <= 2025 )
+    )
+RETURN
+    CALCULATE (
+        [A Moyenne pondérée],
+        A_Dim_Indicateur[CodeIndicateur] = "NCD_PREM",
+        FILTER ( ALL ( A_Dim_Sexe[CodeSexe] ), IF ( _fs, A_Dim_Sexe[CodeSexe] IN _sx, A_Dim_Sexe[CodeSexe] = "BTSX" ) ),
+        FILTER ( ALL ( A_Dim_Age[CodeAge] ), IF ( _fa, A_Dim_Age[CodeAge] IN _ag, A_Dim_Age[CodeAge] = "ALL" ) ),
+        REMOVEFILTERS ( A_Dim_Date ),
+        A_Dim_Date[Annee] = _y
+    )
+```
+
+### 3-07 Prévalence du tabagisme (%)
+```dax
+3-07 Prévalence du tabagisme (%) =
+VAR _fs = ISFILTERED ( A_Dim_Sexe )
+VAR _sx = VALUES ( A_Dim_Sexe[CodeSexe] )
+VAR _fa = ISFILTERED ( A_Dim_Age )
+VAR _ag = VALUES ( A_Dim_Age[CodeAge] )
+VAR _y =
+    CALCULATE (
+        MAXX ( A_Fact_SanteAnnuelle, RELATED ( A_Dim_Date[Annee] ) ),
+        A_Dim_Indicateur[CodeIndicateur] = "TOBACCO",
+        KEEPFILTERS ( A_Dim_Date[Annee] <= 2025 )
+    )
+RETURN
+    CALCULATE (
+        [A Moyenne pondérée],
+        A_Dim_Indicateur[CodeIndicateur] = "TOBACCO",
+        FILTER ( ALL ( A_Dim_Sexe[CodeSexe] ), IF ( _fs, A_Dim_Sexe[CodeSexe] IN _sx, A_Dim_Sexe[CodeSexe] = "BTSX" ) ),
+        FILTER ( ALL ( A_Dim_Age[CodeAge] ), IF ( _fa, A_Dim_Age[CodeAge] IN _ag, A_Dim_Age[CodeAge] = "ALL" ) ),
+        REMOVEFILTERS ( A_Dim_Date ),
+        A_Dim_Date[Annee] = _y
+    )
+```
+
+### 3-08 Prévalence de l'obésité adulte (%)
+```dax
+3-08 Prévalence de l'obésité adulte (%) =
+VAR _fs = ISFILTERED ( A_Dim_Sexe )
+VAR _sx = VALUES ( A_Dim_Sexe[CodeSexe] )
+VAR _fa = ISFILTERED ( A_Dim_Age )
+VAR _ag = VALUES ( A_Dim_Age[CodeAge] )
+VAR _y =
+    CALCULATE (
+        MAXX ( A_Fact_SanteAnnuelle, RELATED ( A_Dim_Date[Annee] ) ),
+        A_Dim_Indicateur[CodeIndicateur] = "OBESITY",
+        KEEPFILTERS ( A_Dim_Date[Annee] <= 2025 )
+    )
+RETURN
+    CALCULATE (
+        [A Moyenne pondérée],
+        A_Dim_Indicateur[CodeIndicateur] = "OBESITY",
+        FILTER ( ALL ( A_Dim_Sexe[CodeSexe] ), IF ( _fs, A_Dim_Sexe[CodeSexe] IN _sx, A_Dim_Sexe[CodeSexe] = "BTSX" ) ),
+        FILTER ( ALL ( A_Dim_Age[CodeAge] ), IF ( _fa, A_Dim_Age[CodeAge] IN _ag, A_Dim_Age[CodeAge] = "ALL" ) ),
+        REMOVEFILTERS ( A_Dim_Date ),
+        A_Dim_Date[Annee] = _y
+    )
+```
+
+### 3-09 Consommation d'alcool (litres/hab.)
+```dax
+3-09 Consommation d'alcool (litres/hab.) =
+VAR _fs = ISFILTERED ( A_Dim_Sexe )
+VAR _sx = VALUES ( A_Dim_Sexe[CodeSexe] )
+VAR _fa = ISFILTERED ( A_Dim_Age )
+VAR _ag = VALUES ( A_Dim_Age[CodeAge] )
+VAR _y =
+    CALCULATE (
+        MAXX ( A_Fact_SanteAnnuelle, RELATED ( A_Dim_Date[Annee] ) ),
+        A_Dim_Indicateur[CodeIndicateur] = "ALCOHOL",
+        KEEPFILTERS ( A_Dim_Date[Annee] <= 2025 )
+    )
+RETURN
+    CALCULATE (
+        [A Moyenne pondérée],
+        A_Dim_Indicateur[CodeIndicateur] = "ALCOHOL",
+        FILTER ( ALL ( A_Dim_Sexe[CodeSexe] ), IF ( _fs, A_Dim_Sexe[CodeSexe] IN _sx, A_Dim_Sexe[CodeSexe] = "BTSX" ) ),
+        FILTER ( ALL ( A_Dim_Age[CodeAge] ), IF ( _fa, A_Dim_Age[CodeAge] IN _ag, A_Dim_Age[CodeAge] = "ALL" ) ),
+        REMOVEFILTERS ( A_Dim_Date ),
+        A_Dim_Date[Annee] = _y
+    )
+```
+
+### 3-11 Mortalité par suicide (/100 000)
+```dax
+3-11 Mortalité par suicide (/100 000) =
+VAR _fs = ISFILTERED ( A_Dim_Sexe )
+VAR _sx = VALUES ( A_Dim_Sexe[CodeSexe] )
+VAR _fa = ISFILTERED ( A_Dim_Age )
+VAR _ag = VALUES ( A_Dim_Age[CodeAge] )
+VAR _y =
+    CALCULATE (
+        MAXX ( A_Fact_SanteAnnuelle, RELATED ( A_Dim_Date[Annee] ) ),
+        A_Dim_Indicateur[CodeIndicateur] = "SUICIDE_RATE",
+        KEEPFILTERS ( A_Dim_Date[Annee] <= 2025 )
+    )
+RETURN
+    CALCULATE (
+        [A Moyenne pondérée],
+        A_Dim_Indicateur[CodeIndicateur] = "SUICIDE_RATE",
+        FILTER ( ALL ( A_Dim_Sexe[CodeSexe] ), IF ( _fs, A_Dim_Sexe[CodeSexe] IN _sx, A_Dim_Sexe[CodeSexe] = "BTSX" ) ),
+        FILTER ( ALL ( A_Dim_Age[CodeAge] ), IF ( _fa, A_Dim_Age[CodeAge] IN _ag, A_Dim_Age[CodeAge] = "ALL" ) ),
+        REMOVEFILTERS ( A_Dim_Date ),
+        A_Dim_Date[Annee] = _y
+    )
+```
+
+
+### 3-06 Écart à la trajectoire ODD 3.4 (points)
+```dax
+3-06 Écart à la trajectoire ODD 3.4 (points) =
+VAR _an =
+    CALCULATE (
+        MAXX ( A_Fact_SanteAnnuelle, RELATED ( A_Dim_Date[Annee] ) ),
+        A_Dim_Indicateur[CodeIndicateur] = "NCD_PREM",
+        KEEPFILTERS ( A_Dim_Date[Annee] <= 2025 )
+    )
+VAR _v = [3-05 Probabilité de décès prématuré MNT 30-70 ans (%)]
+VAR _ref = CALCULATE ( [3-05 Probabilité de décès prématuré MNT 30-70 ans (%)], REMOVEFILTERS ( A_Dim_Date ), A_Dim_Date[Annee] = 2015 )
+VAR _cible = _ref * ( 1 - ( 1 / 3 ) * ( _an - 2015 ) / 15 )
+RETURN
+    IF ( _an >= 2015 && NOT ISBLANK ( _v ) && NOT ISBLANK ( _ref ), _v - _cible )
+```
+
+### 1-06 Population totale
+```dax
+1-06 Population totale =
+VAR _y =
+    CALCULATE (
+        MAXX ( A_Fact_SanteAnnuelle, RELATED ( A_Dim_Date[Annee] ) ),
+        A_Dim_Indicateur[CodeIndicateur] = "POP",
+        KEEPFILTERS ( A_Dim_Date[Annee] <= 2025 )
+    )
+RETURN
+    CALCULATE ( [A Somme valeur], A_Dim_Indicateur[CodeIndicateur] = "POP", REMOVEFILTERS ( A_Dim_Date ), A_Dim_Date[Annee] = _y )
+```
+
+Limites de données à garder en tête (déjà dans ta note de bas de page) : la glycémie s'arrête en 2014, le tabac n'a que 2000, 2005, 2007, 2010, 2015, 2020, 2022-2025 et 2030, et la répartition des causes de décès (`DTH_*`) n'existe que pour 2000, 2010, 2015, 2019, 2020 et 2021. Ces trois mesures `3-03*` n'existent qu'en « les deux sexes » : elles seront vides si le segment *Sexe* est sur Hommes ou Femmes.
+
+---
+
+## Page 6 — Prévision
+
+**Problème :** `6-04`, `6-05`, `6-06`, `6-07`, `6-08`, `6-09` exigent exactement **un modèle ET un jeu d'évaluation** sélectionnés (`HASONEVALUE`). Sans cela, les cartes sont vides. Dans le v2 j'ai pré-sélectionné *M4* et *Test pré-COVID* dans les segments ; ces versions ajoutent en plus une valeur par défaut, et corrigent le cas d'un pays filtré (qui mélangeait tous les modèles).
+
+```dax
+6-04 MAE (années) =
+VAR _m = SELECTEDVALUE ( E_Dim_Modele[CodeModele], "M4" )
+VAR _j = SELECTEDVALUE ( E_Dim_JeuEvaluation[CodeJeu], "TEST_PRECOVID" )
+RETURN
+    IF (
+        ISFILTERED ( E_Dim_Pays ),
+        CALCULATE ( AVERAGE ( E_Fact_ProfilsML[Valeur] ), E_Dim_Metrique[CodeMetrique] = "ABS_ERROR", REMOVEFILTERS ( E_Dim_Modele ), E_Dim_Modele[CodeModele] = _m, REMOVEFILTERS ( E_Dim_JeuEvaluation ), E_Dim_JeuEvaluation[CodeJeu] = _j ),
+        CALCULATE (
+            AVERAGE ( E_Fact_ProfilsML[Valeur] ),
+            E_Dim_Metrique[CodeMetrique] = "MAE",
+            REMOVEFILTERS ( E_Dim_Modele ), E_Dim_Modele[CodeModele] = _m,
+            REMOVEFILTERS ( E_Dim_JeuEvaluation ), E_Dim_JeuEvaluation[CodeJeu] = _j
+        )
+    )
+```
+
+```dax
+6-05 RMSE (années) =
+VAR _m = SELECTEDVALUE ( E_Dim_Modele[CodeModele], "M4" )
+VAR _j = SELECTEDVALUE ( E_Dim_JeuEvaluation[CodeJeu], "TEST_PRECOVID" )
+RETURN
+    IF (
+        ISFILTERED ( E_Dim_Pays ),
+        SQRT ( CALCULATE ( AVERAGEX ( E_Fact_ProfilsML, E_Fact_ProfilsML[Valeur] ^ 2 ), E_Dim_Metrique[CodeMetrique] = "PRED_ERROR", REMOVEFILTERS ( E_Dim_Modele ), E_Dim_Modele[CodeModele] = _m, REMOVEFILTERS ( E_Dim_JeuEvaluation ), E_Dim_JeuEvaluation[CodeJeu] = _j ) ),
+        CALCULATE (
+            AVERAGE ( E_Fact_ProfilsML[Valeur] ),
+            E_Dim_Metrique[CodeMetrique] = "RMSE",
+            REMOVEFILTERS ( E_Dim_Modele ), E_Dim_Modele[CodeModele] = _m,
+            REMOVEFILTERS ( E_Dim_JeuEvaluation ), E_Dim_JeuEvaluation[CodeJeu] = _j
+        )
+    )
+```
+
+```dax
+6-06 R² =
+VAR _m = SELECTEDVALUE ( E_Dim_Modele[CodeModele], "M4" )
+VAR _j = SELECTEDVALUE ( E_Dim_JeuEvaluation[CodeJeu], "TEST_PRECOVID" )
+RETURN
+    CALCULATE (
+        AVERAGE ( E_Fact_ProfilsML[Valeur] ),
+        E_Dim_Metrique[CodeMetrique] = "R2",
+        REMOVEFILTERS ( E_Dim_Modele ), E_Dim_Modele[CodeModele] = _m,
+        REMOVEFILTERS ( E_Dim_JeuEvaluation ), E_Dim_JeuEvaluation[CodeJeu] = _j
+    )
+```
+
+```dax
+6-07 MAPE (%) =
+VAR _m = SELECTEDVALUE ( E_Dim_Modele[CodeModele], "M4" )
+VAR _j = SELECTEDVALUE ( E_Dim_JeuEvaluation[CodeJeu], "TEST_PRECOVID" )
+RETURN
+    IF (
+        ISFILTERED ( E_Dim_Pays ),
+        CALCULATE ( AVERAGE ( E_Fact_ProfilsML[Valeur] ), E_Dim_Metrique[CodeMetrique] = "ABS_ERROR", REMOVEFILTERS ( E_Dim_Modele ), E_Dim_Modele[CodeModele] = _m, REMOVEFILTERS ( E_Dim_JeuEvaluation ), E_Dim_JeuEvaluation[CodeJeu] = _j ) / [6-01b Espérance de vie observée] * 100,
+        CALCULATE (
+            AVERAGE ( E_Fact_ProfilsML[Valeur] ),
+            E_Dim_Metrique[CodeMetrique] = "MAPE",
+            REMOVEFILTERS ( E_Dim_Modele ), E_Dim_Modele[CodeModele] = _m,
+            REMOVEFILTERS ( E_Dim_JeuEvaluation ), E_Dim_JeuEvaluation[CodeJeu] = _j
+        )
+    )
+```
+
+```dax
+6-08 Gain par rapport à la baseline B1 (%) =
+VAR _m = SELECTEDVALUE ( E_Dim_Modele[CodeModele], "M4" )
+VAR _j = SELECTEDVALUE ( E_Dim_JeuEvaluation[CodeJeu], "TEST_PRECOVID" )
+RETURN
+    CALCULATE (
+        AVERAGE ( E_Fact_ProfilsML[Valeur] ),
+        E_Dim_Metrique[CodeMetrique] = "GAIN_VS_B1",
+        REMOVEFILTERS ( E_Dim_Modele ), E_Dim_Modele[CodeModele] = _m,
+        REMOVEFILTERS ( E_Dim_JeuEvaluation ), E_Dim_JeuEvaluation[CodeJeu] = _j
+    )
+```
+
+```dax
+6-09 Part des prédictions à ± 1 an (%) =
+VAR _m = SELECTEDVALUE ( E_Dim_Modele[CodeModele], "M4" )
+VAR _j = SELECTEDVALUE ( E_Dim_JeuEvaluation[CodeJeu], "TEST_PRECOVID" )
+RETURN
+    IF (
+        ISFILTERED ( E_Dim_Pays ),
+        DIVIDE ( CALCULATE ( COUNTROWS ( E_Fact_ProfilsML ), E_Dim_Metrique[CodeMetrique] = "ABS_ERROR", E_Fact_ProfilsML[Valeur] <= 1, REMOVEFILTERS ( E_Dim_Modele ), E_Dim_Modele[CodeModele] = _m, REMOVEFILTERS ( E_Dim_JeuEvaluation ), E_Dim_JeuEvaluation[CodeJeu] = _j ), CALCULATE ( COUNTROWS ( E_Fact_ProfilsML ), E_Dim_Metrique[CodeMetrique] = "ABS_ERROR", REMOVEFILTERS ( E_Dim_Modele ), E_Dim_Modele[CodeModele] = _m, REMOVEFILTERS ( E_Dim_JeuEvaluation ), E_Dim_JeuEvaluation[CodeJeu] = _j ) ) * 100,
+        CALCULATE (
+            AVERAGE ( E_Fact_ProfilsML[Valeur] ),
+            E_Dim_Metrique[CodeMetrique] = "PCT_WITHIN_1Y",
+            REMOVEFILTERS ( E_Dim_Modele ), E_Dim_Modele[CodeModele] = _m,
+            REMOVEFILTERS ( E_Dim_JeuEvaluation ), E_Dim_JeuEvaluation[CodeJeu] = _j
+        )
+    )
+```
+
+
+Les prédictions et erreurs doivent suivre le même modèle / jeu que les cartes :
+
+```dax
+6-01 Espérance de vie prédite =
+VAR _m = SELECTEDVALUE ( E_Dim_Modele[CodeModele], "M4" )
+VAR _j = SELECTEDVALUE ( E_Dim_JeuEvaluation[CodeJeu], "TEST_PRECOVID" )
+RETURN
+    CALCULATE ( AVERAGE ( E_Fact_ProfilsML[Valeur] ), E_Dim_Metrique[CodeMetrique] = "LE_PREDICTED",
+        REMOVEFILTERS ( E_Dim_Modele ), E_Dim_Modele[CodeModele] = _m,
+        REMOVEFILTERS ( E_Dim_JeuEvaluation ), E_Dim_JeuEvaluation[CodeJeu] = _j )
+```
+```dax
+6-02 Erreur de prédiction (années) =
+VAR _m = SELECTEDVALUE ( E_Dim_Modele[CodeModele], "M4" )
+VAR _j = SELECTEDVALUE ( E_Dim_JeuEvaluation[CodeJeu], "TEST_PRECOVID" )
+RETURN
+    CALCULATE ( AVERAGE ( E_Fact_ProfilsML[Valeur] ), E_Dim_Metrique[CodeMetrique] = "PRED_ERROR",
+        REMOVEFILTERS ( E_Dim_Modele ), E_Dim_Modele[CodeModele] = _m,
+        REMOVEFILTERS ( E_Dim_JeuEvaluation ), E_Dim_JeuEvaluation[CodeJeu] = _j )
+```
+```dax
+6-03 Erreur absolue (années) =
+VAR _m = SELECTEDVALUE ( E_Dim_Modele[CodeModele], "M4" )
+VAR _j = SELECTEDVALUE ( E_Dim_JeuEvaluation[CodeJeu], "TEST_PRECOVID" )
+RETURN
+    CALCULATE ( AVERAGE ( E_Fact_ProfilsML[Valeur] ), E_Dim_Metrique[CodeMetrique] = "ABS_ERROR",
+        REMOVEFILTERS ( E_Dim_Modele ), E_Dim_Modele[CodeModele] = _m,
+        REMOVEFILTERS ( E_Dim_JeuEvaluation ), E_Dim_JeuEvaluation[CodeJeu] = _j )
+```
+
+L'espérance de vie **observée** est stockée avec le modèle « NA » et doit donc ignorer les segments modèle/jeu (sinon elle disparaît ou est dupliquée) :
+
+```dax
+6-01b Espérance de vie observée =
+CALCULATE ( AVERAGE ( E_Fact_ProfilsML[Valeur] ), E_Dim_Metrique[CodeMetrique] = "LE_ACTUAL",
+    REMOVEFILTERS ( E_Dim_Modele ), E_Dim_Modele[CodeModele] = "NA",
+    REMOVEFILTERS ( E_Dim_JeuEvaluation ), E_Dim_JeuEvaluation[CodeJeu] = "NA" )
+```
+
+Le tableau « profil pays » (variables explicatives) était vide dès qu'un modèle était sélectionné, car `FEATURE_VALUE` est stocké avec modèle « NA » :
+
+```dax
+E Valeur de la variable (profil pays) =
+CALCULATE ( AVERAGE ( E_Fact_ProfilsML[Valeur] ), E_Dim_Metrique[CodeMetrique] = "FEATURE_VALUE",
+    REMOVEFILTERS ( E_Dim_Modele ), REMOVEFILTERS ( E_Dim_JeuEvaluation ) )
+```
+
+Note : l'importance des variables (`6-10`) n'existe que pour **M2 et M4** sur **Test pré-COVID**. Le graphique sera donc vide pour tout autre modèle ou jeu — c'est un manque de données, pas un bug.

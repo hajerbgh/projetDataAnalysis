@@ -1,0 +1,217 @@
+table E_Fact_ProfilsML
+	lineageTag: e112188d-d292-40fc-91e6-75a378ec666f
+
+	measure Avertissement = "Un modèle statistique prédit l'espérance de vie à 1,5 an près, et désigne les services de santé comme premier indice."
+		displayFolder: Affichage
+		lineageTag: abb72d69-f367-4da9-bcf2-0091587cb0ba
+
+	measure '6-01 Espérance de vie prédite' = CALCULATE ( AVERAGE ( E_Fact_ProfilsML[Valeur] ), E_Dim_Metrique[CodeMetrique] = "LE_PREDICTED" )
+		formatString: #,0.0
+		displayFolder: KPI
+		lineageTag: 62e3f9ea-35b3-4a68-90b3-c31e78886764
+
+	measure '6-01b Espérance de vie observée' = CALCULATE ( AVERAGE ( E_Fact_ProfilsML[Valeur] ), E_Dim_Metrique[CodeMetrique] = "LE_ACTUAL" )
+		formatString: #,0.0
+		displayFolder: KPI
+		lineageTag: fbe704f1-9d74-49e0-b003-5ee4fd7367ef
+
+	measure '6-02 Erreur de prédiction (années)' = CALCULATE ( AVERAGE ( E_Fact_ProfilsML[Valeur] ), E_Dim_Metrique[CodeMetrique] = "PRED_ERROR" )
+		formatString: +#,0.00;-#,0.00;0
+		displayFolder: KPI
+		lineageTag: 8fd91f7f-1bbe-40d0-a610-3e5f78fcf4f4
+
+	measure '6-03 Erreur absolue (années)' = CALCULATE ( AVERAGE ( E_Fact_ProfilsML[Valeur] ), E_Dim_Metrique[CodeMetrique] = "ABS_ERROR" )
+		formatString: #,0.00
+		displayFolder: KPI
+		lineageTag: f74279fe-7e13-4848-9abc-d6e43ddebcf0
+
+	measure '6-04 MAE (années)' =
+			-- avec un pays filtré : recalcul sur ses prédictions ; sinon métrique globale calculée en Python
+			IF (
+			    ISFILTERED ( E_Dim_Pays ),
+			    [6-03 Erreur absolue (années)],
+			    IF ( HASONEVALUE ( E_Dim_Modele[CodeModele] ) && HASONEVALUE ( E_Dim_JeuEvaluation[CodeJeu] ),
+			        CALCULATE ( AVERAGE ( E_Fact_ProfilsML[Valeur] ), E_Dim_Metrique[CodeMetrique] = "MAE" ) )
+			)
+		formatString: #,0.00
+		displayFolder: KPI
+		lineageTag: 334d32db-7d9c-4933-a425-b96f717c97bc
+
+	measure '6-05 RMSE (années)' =
+			-- avec un pays filtré : recalcul sur ses prédictions ; sinon métrique globale calculée en Python
+			IF (
+			    ISFILTERED ( E_Dim_Pays ),
+			    SQRT ( CALCULATE ( AVERAGEX ( E_Fact_ProfilsML, E_Fact_ProfilsML[Valeur] ^ 2 ), E_Dim_Metrique[CodeMetrique] = "PRED_ERROR" ) ),
+			    IF ( HASONEVALUE ( E_Dim_Modele[CodeModele] ) && HASONEVALUE ( E_Dim_JeuEvaluation[CodeJeu] ),
+			        CALCULATE ( AVERAGE ( E_Fact_ProfilsML[Valeur] ), E_Dim_Metrique[CodeMetrique] = "RMSE" ) )
+			)
+		formatString: #,0.00
+		displayFolder: KPI
+		lineageTag: 905bfb52-5532-4a03-b48e-44d61fddda54
+
+	measure '6-06 R²' =
+			IF ( HASONEVALUE ( E_Dim_Modele[CodeModele] ) && HASONEVALUE ( E_Dim_JeuEvaluation[CodeJeu] ),
+			    CALCULATE ( AVERAGE ( E_Fact_ProfilsML[Valeur] ), E_Dim_Metrique[CodeMetrique] = "R2" ) )
+		formatString: 0.000
+		displayFolder: KPI
+		lineageTag: dcdb3e32-d9d6-403b-99ec-8b55588b0547
+
+	measure '6-07 MAPE (%)' =
+			-- avec un pays filtré : recalcul sur ses prédictions ; sinon métrique globale calculée en Python
+			IF (
+			    ISFILTERED ( E_Dim_Pays ),
+			    CALCULATE ( AVERAGEX ( E_Fact_ProfilsML, E_Fact_ProfilsML[Valeur] ), E_Dim_Metrique[CodeMetrique] = "ABS_ERROR" ) / [6-01b Espérance de vie observée] * 100,
+			    IF ( HASONEVALUE ( E_Dim_Modele[CodeModele] ) && HASONEVALUE ( E_Dim_JeuEvaluation[CodeJeu] ),
+			        CALCULATE ( AVERAGE ( E_Fact_ProfilsML[Valeur] ), E_Dim_Metrique[CodeMetrique] = "MAPE" ) )
+			)
+		formatString: #,0.00
+		displayFolder: KPI
+		lineageTag: 2f9471e1-1930-41ce-a1d3-9739f9e8c0ee
+
+	measure '6-08 Gain par rapport à la baseline B1 (%)' =
+			IF ( HASONEVALUE ( E_Dim_Modele[CodeModele] ) && HASONEVALUE ( E_Dim_JeuEvaluation[CodeJeu] ),
+			    CALCULATE ( AVERAGE ( E_Fact_ProfilsML[Valeur] ), E_Dim_Metrique[CodeMetrique] = "GAIN_VS_B1" ) )
+		formatString: +#,0.0;-#,0.0;0
+		displayFolder: KPI
+		lineageTag: ac22ab25-e2ba-4e43-82bd-2652854f93a6
+
+	measure '6-09 Part des prédictions à ± 1 an (%)' =
+			-- avec un pays filtré : recalcul sur ses prédictions ; sinon métrique globale calculée en Python
+			IF (
+			    ISFILTERED ( E_Dim_Pays ),
+			    DIVIDE ( CALCULATE ( COUNTROWS ( E_Fact_ProfilsML ), E_Dim_Metrique[CodeMetrique] = "ABS_ERROR", E_Fact_ProfilsML[Valeur] <= 1 ), CALCULATE ( COUNTROWS ( E_Fact_ProfilsML ), E_Dim_Metrique[CodeMetrique] = "ABS_ERROR" ) ) * 100,
+			    IF ( HASONEVALUE ( E_Dim_Modele[CodeModele] ) && HASONEVALUE ( E_Dim_JeuEvaluation[CodeJeu] ),
+			        CALCULATE ( AVERAGE ( E_Fact_ProfilsML[Valeur] ), E_Dim_Metrique[CodeMetrique] = "PCT_WITHIN_1Y" ) )
+			)
+		formatString: #,0.0
+		displayFolder: KPI
+		lineageTag: f85c7164-70c5-4742-8c1e-31727d58dd71
+
+	measure '6-10 Importance des variables (années de MAE)' = CALCULATE ( AVERAGE ( E_Fact_ProfilsML[Valeur] ), E_Dim_Metrique[CodeMetrique] = "IMPORTANCE" )
+		formatString: #,0.000
+		displayFolder: KPI
+		lineageTag: 75742dfb-654f-4a58-8c78-eff74e5c1f05
+
+	measure '6-10b Rang d''importance' = CALCULATE ( MIN ( E_Fact_ProfilsML[Valeur] ), E_Dim_Metrique[CodeMetrique] = "IMPORTANCE_RANK" )
+		formatString: 0
+		displayFolder: KPI
+		lineageTag: c7d10c82-e5fd-4cdb-a955-e5f608072c8a
+
+	measure '6-11 Modèle utilisé' = SELECTEDVALUE ( E_Dim_Modele[Modele], "Sélectionner un modèle" )
+		displayFolder: Affichage
+		lineageTag: 25ef97c2-cfae-448b-be4f-f533ea27411c
+
+	measure '6-12 Observations du dataset ML (pays-années)' = CALCULATE ( SUM ( E_Fact_ProfilsML[Valeur] ), E_Dim_Metrique[CodeMetrique] = "N_OBS", REMOVEFILTERS ( E_Dim_Modele ), E_Dim_Modele[CodeModele] = "NA", REMOVEFILTERS ( E_Dim_JeuEvaluation ), E_Dim_JeuEvaluation[CodeJeu] = "NA", REMOVEFILTERS ( E_Dim_Pays ) )
+		formatString: #,0
+		displayFolder: KPI
+		lineageTag: e56fe825-ce40-46b0-8285-5c385289078b
+
+	measure '6-12b Pays du dataset ML' = CALCULATE ( SUM ( E_Fact_ProfilsML[Valeur] ), E_Dim_Metrique[CodeMetrique] = "N_COUNTRIES", REMOVEFILTERS ( E_Dim_Modele ), E_Dim_Modele[CodeModele] = "NA", REMOVEFILTERS ( E_Dim_JeuEvaluation ), E_Dim_JeuEvaluation[CodeJeu] = "NA", REMOVEFILTERS ( E_Dim_Pays ) )
+		formatString: #,0
+		displayFolder: KPI
+		lineageTag: 2cec4fa5-0b95-4f5e-9f77-d9c6f50d0841
+
+	measure '6-12c Part de valeurs imputées (%)' = CALCULATE ( SUM ( E_Fact_ProfilsML[Valeur] ), E_Dim_Metrique[CodeMetrique] = "PCT_IMPUTED", REMOVEFILTERS ( E_Dim_Modele ), E_Dim_Modele[CodeModele] = "NA", REMOVEFILTERS ( E_Dim_JeuEvaluation ), E_Dim_JeuEvaluation[CodeJeu] = "NA", REMOVEFILTERS ( E_Dim_Pays ) )
+		formatString: #,0.0
+		displayFolder: KPI
+		lineageTag: 37fa4089-1d6d-4407-b871-cd9e94985f6b
+
+	measure 'E Valeur de la variable (profil pays)' = CALCULATE ( AVERAGE ( E_Fact_ProfilsML[Valeur] ), E_Dim_Metrique[CodeMetrique] = "FEATURE_VALUE" )
+		formatString: #,0.00
+		displayFolder: Exploration
+		lineageTag: 7eb3d897-d0d1-4aef-a7f9-e706a4bb6ff3
+
+	column E_CountryKey
+		dataType: int64
+		isHidden
+		lineageTag: 05696928-d8d6-437a-b2ff-5d4691848a45
+		summarizeBy: none
+		sourceColumn: E_CountryKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column E_DateKey
+		dataType: int64
+		isHidden
+		lineageTag: 10a0f7d3-46a8-49d0-bc3b-2f2db8961ab4
+		summarizeBy: none
+		sourceColumn: E_DateKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column E_ModelKey
+		dataType: int64
+		isHidden
+		lineageTag: b8514880-920f-4b65-9512-61409ccb15a2
+		summarizeBy: none
+		sourceColumn: E_ModelKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column E_FeatureKey
+		dataType: int64
+		isHidden
+		lineageTag: 659f7b34-e09e-47a0-bbf4-4339e643ee29
+		summarizeBy: none
+		sourceColumn: E_FeatureKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column E_EvalSetKey
+		dataType: int64
+		isHidden
+		lineageTag: ea82f0b8-d131-4ab3-86e3-9c9180101257
+		summarizeBy: none
+		sourceColumn: E_EvalSetKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column E_IndicatorKey
+		dataType: int64
+		isHidden
+		lineageTag: 7c0668ad-4335-4bd5-9af7-480dcc5cedc7
+		summarizeBy: none
+		sourceColumn: E_IndicatorKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column Valeur
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 42a801de-cc06-445f-bc6d-afdcccb38c05
+		summarizeBy: none
+		sourceColumn: Valeur
+
+		annotation SummarizationSetBy = Automatic
+
+	column BorneInf
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 9dd42323-34ef-4db0-975c-fb15d01dc5ff
+		summarizeBy: none
+		sourceColumn: BorneInf
+
+		annotation SummarizationSetBy = Automatic
+
+	column BorneSup
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 340e6137-bb05-4b47-94e8-077da4f51df8
+		summarizeBy: none
+		sourceColumn: BorneSup
+
+		annotation SummarizationSetBy = Automatic
+
+	partition E_Fact_ProfilsML = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(ServeurSQL, BaseDW),
+				    Donnees = Source{[Schema="dm_ml",Item="E_Fact_ProfilsML"]}[Data]
+				in
+				    Donnees
+
+	annotation PBI_ResultType = Table
+
+	annotation GHI_Etoile = E — Profils pays & prévision
+

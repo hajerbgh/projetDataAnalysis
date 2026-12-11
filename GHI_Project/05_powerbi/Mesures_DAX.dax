@@ -1,0 +1,911 @@
+// ================= Étoile A — Santé annuelle & mortalité : mesures de la table A_Fact_SanteAnnuelle
+
+// Dossier : _Base  (masquée)   Format : #,0.0
+[A Somme valeur] =
+SUM ( A_Fact_SanteAnnuelle[Valeur] )
+
+// Dossier : _Base  (masquée)   Format : #,0.0
+[A Moyenne pondérée] =
+VAR _num = SUMX ( A_Fact_SanteAnnuelle, A_Fact_SanteAnnuelle[Valeur] * A_Fact_SanteAnnuelle[PopulationRef] )
+VAR _den = SUMX ( FILTER ( A_Fact_SanteAnnuelle, NOT ISBLANK ( A_Fact_SanteAnnuelle[PopulationRef] ) ), A_Fact_SanteAnnuelle[PopulationRef] )
+RETURN IF ( _den > 0, DIVIDE ( _num, _den ), AVERAGE ( A_Fact_SanteAnnuelle[Valeur] ) )
+
+// Dossier : KPI   Format : #,0.0
+[1-01 Espérance de vie] =
+-- Les deux sexes / tous âges par défaut ; respecte un filtre Sexe ou Âge s'il existe
+VAR _fs = ISFILTERED ( A_Dim_Sexe )
+VAR _sx = VALUES ( A_Dim_Sexe[CodeSexe] )
+VAR _fa = ISFILTERED ( A_Dim_Age )
+VAR _ag = VALUES ( A_Dim_Age[CodeAge] )
+RETURN
+    CALCULATE (
+        [A Moyenne pondérée],
+        A_Dim_Indicateur[CodeIndicateur] = "LE_BIRTH",
+        FILTER ( ALL ( A_Dim_Sexe[CodeSexe] ), IF ( _fs, A_Dim_Sexe[CodeSexe] IN _sx, A_Dim_Sexe[CodeSexe] = "BTSX" ) ),
+        FILTER ( ALL ( A_Dim_Age[CodeAge] ), IF ( _fa, A_Dim_Age[CodeAge] IN _ag, A_Dim_Age[CodeAge] = "ALL" ) )
+    )
+
+// Dossier : KPI   Format : #,0.0
+[1-02 Espérance de vie en bonne santé (HALE)] =
+-- Les deux sexes / tous âges par défaut ; respecte un filtre Sexe ou Âge s'il existe
+VAR _fs = ISFILTERED ( A_Dim_Sexe )
+VAR _sx = VALUES ( A_Dim_Sexe[CodeSexe] )
+VAR _fa = ISFILTERED ( A_Dim_Age )
+VAR _ag = VALUES ( A_Dim_Age[CodeAge] )
+RETURN
+    CALCULATE (
+        [A Moyenne pondérée],
+        A_Dim_Indicateur[CodeIndicateur] = "HALE",
+        FILTER ( ALL ( A_Dim_Sexe[CodeSexe] ), IF ( _fs, A_Dim_Sexe[CodeSexe] IN _sx, A_Dim_Sexe[CodeSexe] = "BTSX" ) ),
+        FILTER ( ALL ( A_Dim_Age[CodeAge] ), IF ( _fa, A_Dim_Age[CodeAge] IN _ag, A_Dim_Age[CodeAge] = "ALL" ) )
+    )
+
+// Dossier : KPI   Format : #,0.0
+[1-03 Années vécues en mauvaise santé] =
+VAR _ev = [1-01 Espérance de vie]
+VAR _hale = [1-02 Espérance de vie en bonne santé (HALE)]
+RETURN IF ( NOT ISBLANK ( _ev ) && NOT ISBLANK ( _hale ), _ev - _hale )
+
+// Dossier : KPI   Format : #,0.0
+[1-04 Taux brut de mortalité (‰)] =
+-- Les deux sexes / tous âges par défaut ; respecte un filtre Sexe ou Âge s'il existe
+VAR _fs = ISFILTERED ( A_Dim_Sexe )
+VAR _sx = VALUES ( A_Dim_Sexe[CodeSexe] )
+VAR _fa = ISFILTERED ( A_Dim_Age )
+VAR _ag = VALUES ( A_Dim_Age[CodeAge] )
+RETURN
+    CALCULATE (
+        [A Moyenne pondérée],
+        A_Dim_Indicateur[CodeIndicateur] = "CDR",
+        FILTER ( ALL ( A_Dim_Sexe[CodeSexe] ), IF ( _fs, A_Dim_Sexe[CodeSexe] IN _sx, A_Dim_Sexe[CodeSexe] = "BTSX" ) ),
+        FILTER ( ALL ( A_Dim_Age[CodeAge] ), IF ( _fa, A_Dim_Age[CodeAge] IN _ag, A_Dim_Age[CodeAge] = "ALL" ) )
+    )
+
+// Dossier : KPI   Format : #,0.0
+[1-05 Mortalité des moins de 5 ans (‰)] =
+-- Les deux sexes / tous âges par défaut ; respecte un filtre Sexe ou Âge s'il existe
+VAR _fs = ISFILTERED ( A_Dim_Sexe )
+VAR _sx = VALUES ( A_Dim_Sexe[CodeSexe] )
+VAR _fa = ISFILTERED ( A_Dim_Age )
+VAR _ag = VALUES ( A_Dim_Age[CodeAge] )
+RETURN
+    CALCULATE (
+        [A Moyenne pondérée],
+        A_Dim_Indicateur[CodeIndicateur] = "U5MR",
+        FILTER ( ALL ( A_Dim_Sexe[CodeSexe] ), IF ( _fs, A_Dim_Sexe[CodeSexe] IN _sx, A_Dim_Sexe[CodeSexe] = "BTSX" ) ),
+        FILTER ( ALL ( A_Dim_Age[CodeAge] ), IF ( _fa, A_Dim_Age[CodeAge] IN _ag, A_Dim_Age[CodeAge] = "ALL" ) )
+    )
+
+// Dossier : KPI   Format : #,0
+[1-06 Population totale] =
+VAR _an = MAX ( A_Dim_Date[Annee] )
+RETURN CALCULATE ( [A Somme valeur], A_Dim_Indicateur[CodeIndicateur] = "POP", REMOVEFILTERS ( A_Dim_Date ), A_Dim_Date[Annee] = _an )
+
+// Dossier : KPI   Format : #,0.0
+[1-07 Indice base 100 espérance de vie (2019)] =
+VAR _ref = CALCULATE ( [1-01 Espérance de vie], REMOVEFILTERS ( A_Dim_Date ), A_Dim_Date[Annee] = 2019 )
+RETURN DIVIDE ( [1-01 Espérance de vie], _ref ) * 100
+
+// Dossier : KPI   Format : +#,0.00;-#,0.00;0
+[1-08 Variation annuelle espérance de vie] =
+VAR _an = MAX ( A_Dim_Date[Annee] )
+VAR _v = CALCULATE ( [1-01 Espérance de vie], REMOVEFILTERS ( A_Dim_Date ), A_Dim_Date[Annee] = _an )
+VAR _p = CALCULATE ( [1-01 Espérance de vie], REMOVEFILTERS ( A_Dim_Date ), A_Dim_Date[Annee] = _an - 1 )
+RETURN IF ( NOT ISBLANK ( _v ) && NOT ISBLANK ( _p ), _v - _p )
+
+// Dossier : KPI   Format : +#,0.0;-#,0.0;0
+[1-09 Écart à la médiane régionale (EV)] =
+VAR _region = SELECTEDVALUE ( A_Dim_Pays[RegionOMS] )
+VAR _v = [1-01 Espérance de vie]
+VAR _med =
+    CALCULATE (
+        MEDIANX ( VALUES ( A_Dim_Pays[ISO3] ), [1-01 Espérance de vie] ),
+        REMOVEFILTERS ( A_Dim_Pays ),
+        A_Dim_Pays[RegionOMS] = _region
+    )
+RETURN IF ( HASONEVALUE ( A_Dim_Pays[ISO3] ) && NOT ISBLANK ( _v ), _v - _med )
+
+// Dossier : KPI   Format : #,0
+[3-01 Décès par cause] =
+-- Les deux sexes / tous âges par défaut ; respecte un filtre Sexe ou Âge s'il existe
+VAR _fs = ISFILTERED ( A_Dim_Sexe )
+VAR _sx = VALUES ( A_Dim_Sexe[CodeSexe] )
+VAR _fa = ISFILTERED ( A_Dim_Age )
+VAR _ag = VALUES ( A_Dim_Age[CodeAge] )
+VAR _fc = ISFILTERED ( A_Dim_Cause )
+VAR _ca = VALUES ( A_Dim_Cause[CodeCause] )
+RETURN
+    CALCULATE (
+        [A Somme valeur],
+        A_Dim_Indicateur[CodeIndicateur] = "GHE_DEATHS",
+        FILTER ( ALL ( A_Dim_Sexe[CodeSexe] ), IF ( _fs, A_Dim_Sexe[CodeSexe] IN _sx, A_Dim_Sexe[CodeSexe] = "BTSX" ) ),
+        FILTER ( ALL ( A_Dim_Age[CodeAge] ), IF ( _fa, A_Dim_Age[CodeAge] IN _ag, A_Dim_Age[CodeAge] = "ALL" ) ),
+        FILTER ( ALL ( A_Dim_Cause[CodeCause] ), IF ( _fc, A_Dim_Cause[CodeCause] IN _ca, A_Dim_Cause[CodeCause] = "ALL" ) )
+    )
+
+// Dossier : KPI   Format : #,0.0
+[3-02 Taux de mortalité standardisé (/100 000)] =
+-- Les deux sexes / tous âges par défaut ; respecte un filtre Sexe ou Âge s'il existe
+VAR _fs = ISFILTERED ( A_Dim_Sexe )
+VAR _sx = VALUES ( A_Dim_Sexe[CodeSexe] )
+VAR _fa = ISFILTERED ( A_Dim_Age )
+VAR _ag = VALUES ( A_Dim_Age[CodeAge] )
+VAR _fc = ISFILTERED ( A_Dim_Cause )
+VAR _ca = VALUES ( A_Dim_Cause[CodeCause] )
+RETURN
+    CALCULATE (
+        [A Moyenne pondérée],
+        A_Dim_Indicateur[CodeIndicateur] = "GHE_RATE_STD",
+        FILTER ( ALL ( A_Dim_Sexe[CodeSexe] ), IF ( _fs, A_Dim_Sexe[CodeSexe] IN _sx, A_Dim_Sexe[CodeSexe] = "BTSX" ) ),
+        FILTER ( ALL ( A_Dim_Age[CodeAge] ), IF ( _fa, A_Dim_Age[CodeAge] IN _ag, A_Dim_Age[CodeAge] = "ALL" ) ),
+        FILTER ( ALL ( A_Dim_Cause[CodeCause] ), IF ( _fc, A_Dim_Cause[CodeCause] IN _ca, A_Dim_Cause[CodeCause] = "ALL" ) )
+    )
+
+// Dossier : KPI   Format : #,0.0
+[3-03 Part des MNT dans les décès (%)] =
+-- Les deux sexes / tous âges par défaut ; respecte un filtre Sexe ou Âge s'il existe
+VAR _fs = ISFILTERED ( A_Dim_Sexe )
+VAR _sx = VALUES ( A_Dim_Sexe[CodeSexe] )
+VAR _fa = ISFILTERED ( A_Dim_Age )
+VAR _ag = VALUES ( A_Dim_Age[CodeAge] )
+VAR _mnt =
+    CALCULATE ( [A Somme valeur], A_Dim_Indicateur[CodeIndicateur] = "GHE_DEATHS",
+        REMOVEFILTERS ( A_Dim_Cause ), A_Dim_Cause[GroupeCause] = "Maladies non transmissibles", A_Dim_Cause[CodeCause] <> "ALL",
+        FILTER ( ALL ( A_Dim_Sexe[CodeSexe] ), IF ( _fs, A_Dim_Sexe[CodeSexe] IN _sx, A_Dim_Sexe[CodeSexe] = "BTSX" ) ), FILTER ( ALL ( A_Dim_Age[CodeAge] ), IF ( _fa, A_Dim_Age[CodeAge] IN _ag, A_Dim_Age[CodeAge] = "ALL" ) ) )
+VAR _tot =
+    CALCULATE ( [A Somme valeur], A_Dim_Indicateur[CodeIndicateur] = "GHE_DEATHS",
+        REMOVEFILTERS ( A_Dim_Cause ), A_Dim_Cause[CodeCause] = "ALL",
+        FILTER ( ALL ( A_Dim_Sexe[CodeSexe] ), IF ( _fs, A_Dim_Sexe[CodeSexe] IN _sx, A_Dim_Sexe[CodeSexe] = "BTSX" ) ), FILTER ( ALL ( A_Dim_Age[CodeAge] ), IF ( _fa, A_Dim_Age[CodeAge] IN _ag, A_Dim_Age[CodeAge] = "ALL" ) ) )
+RETURN DIVIDE ( _mnt, _tot ) * 100
+
+// Dossier : KPI   Format : 0
+[3-04 Rang de la cause de décès] =
+IF (
+    HASONEVALUE ( A_Dim_Cause[Cause] ) && SELECTEDVALUE ( A_Dim_Cause[CodeCause] ) <> "ALL",
+    RANKX (
+        FILTER ( ALLSELECTED ( A_Dim_Cause[Cause] ), CALCULATE ( SELECTEDVALUE ( A_Dim_Cause[CodeCause] ) ) <> "ALL" ),
+        [3-01 Décès par cause], , DESC, DENSE
+    )
+)
+
+// Dossier : KPI   Format : #,0.0
+[3-05 Probabilité de décès prématuré MNT 30-70 ans (%)] =
+-- Les deux sexes / tous âges par défaut ; respecte un filtre Sexe ou Âge s'il existe
+VAR _fs = ISFILTERED ( A_Dim_Sexe )
+VAR _sx = VALUES ( A_Dim_Sexe[CodeSexe] )
+VAR _fa = ISFILTERED ( A_Dim_Age )
+VAR _ag = VALUES ( A_Dim_Age[CodeAge] )
+RETURN
+    CALCULATE (
+        [A Moyenne pondérée],
+        A_Dim_Indicateur[CodeIndicateur] = "NCD_PREM",
+        FILTER ( ALL ( A_Dim_Sexe[CodeSexe] ), IF ( _fs, A_Dim_Sexe[CodeSexe] IN _sx, A_Dim_Sexe[CodeSexe] = "BTSX" ) ),
+        FILTER ( ALL ( A_Dim_Age[CodeAge] ), IF ( _fa, A_Dim_Age[CodeAge] IN _ag, A_Dim_Age[CodeAge] = "ALL" ) )
+    )
+
+// Dossier : KPI   Format : +#,0.00;-#,0.00;0
+[3-06 Écart à la trajectoire ODD 3.4 (points)] =
+VAR _an = MAX ( A_Dim_Date[Annee] )
+VAR _v = CALCULATE ( [3-05 Probabilité de décès prématuré MNT 30-70 ans (%)], REMOVEFILTERS ( A_Dim_Date ), A_Dim_Date[Annee] = _an )
+VAR _ref = CALCULATE ( [3-05 Probabilité de décès prématuré MNT 30-70 ans (%)], REMOVEFILTERS ( A_Dim_Date ), A_Dim_Date[Annee] = 2015 )
+VAR _cible = _ref * ( 1 - ( 1 / 3 ) * ( _an - 2015 ) / 15 )
+RETURN IF ( _an >= 2015 && NOT ISBLANK ( _v ) && NOT ISBLANK ( _ref ), _v - _cible )
+
+// Dossier : KPI   Format : #,0.0
+[3-07 Prévalence du tabagisme (%)] =
+-- Les deux sexes / tous âges par défaut ; respecte un filtre Sexe ou Âge s'il existe
+VAR _fs = ISFILTERED ( A_Dim_Sexe )
+VAR _sx = VALUES ( A_Dim_Sexe[CodeSexe] )
+VAR _fa = ISFILTERED ( A_Dim_Age )
+VAR _ag = VALUES ( A_Dim_Age[CodeAge] )
+RETURN
+    CALCULATE (
+        [A Moyenne pondérée],
+        A_Dim_Indicateur[CodeIndicateur] = "TOBACCO",
+        FILTER ( ALL ( A_Dim_Sexe[CodeSexe] ), IF ( _fs, A_Dim_Sexe[CodeSexe] IN _sx, A_Dim_Sexe[CodeSexe] = "BTSX" ) ),
+        FILTER ( ALL ( A_Dim_Age[CodeAge] ), IF ( _fa, A_Dim_Age[CodeAge] IN _ag, A_Dim_Age[CodeAge] = "ALL" ) )
+    )
+
+// Dossier : KPI   Format : #,0.0
+[3-08 Prévalence de l'obésité adulte (%)] =
+-- Les deux sexes / tous âges par défaut ; respecte un filtre Sexe ou Âge s'il existe
+VAR _fs = ISFILTERED ( A_Dim_Sexe )
+VAR _sx = VALUES ( A_Dim_Sexe[CodeSexe] )
+VAR _fa = ISFILTERED ( A_Dim_Age )
+VAR _ag = VALUES ( A_Dim_Age[CodeAge] )
+RETURN
+    CALCULATE (
+        [A Moyenne pondérée],
+        A_Dim_Indicateur[CodeIndicateur] = "OBESITY",
+        FILTER ( ALL ( A_Dim_Sexe[CodeSexe] ), IF ( _fs, A_Dim_Sexe[CodeSexe] IN _sx, A_Dim_Sexe[CodeSexe] = "BTSX" ) ),
+        FILTER ( ALL ( A_Dim_Age[CodeAge] ), IF ( _fa, A_Dim_Age[CodeAge] IN _ag, A_Dim_Age[CodeAge] = "ALL" ) )
+    )
+
+// Dossier : KPI   Format : #,0.0
+[3-09 Consommation d'alcool (litres/hab.)] =
+-- Les deux sexes / tous âges par défaut ; respecte un filtre Sexe ou Âge s'il existe
+VAR _fs = ISFILTERED ( A_Dim_Sexe )
+VAR _sx = VALUES ( A_Dim_Sexe[CodeSexe] )
+VAR _fa = ISFILTERED ( A_Dim_Age )
+VAR _ag = VALUES ( A_Dim_Age[CodeAge] )
+RETURN
+    CALCULATE (
+        [A Moyenne pondérée],
+        A_Dim_Indicateur[CodeIndicateur] = "ALCOHOL",
+        FILTER ( ALL ( A_Dim_Sexe[CodeSexe] ), IF ( _fs, A_Dim_Sexe[CodeSexe] IN _sx, A_Dim_Sexe[CodeSexe] = "BTSX" ) ),
+        FILTER ( ALL ( A_Dim_Age[CodeAge] ), IF ( _fa, A_Dim_Age[CodeAge] IN _ag, A_Dim_Age[CodeAge] = "ALL" ) )
+    )
+
+// Dossier : KPI   Format : #,0.0
+[3-10 Prévalence de la glycémie élevée (%)] =
+-- Les deux sexes / tous âges par défaut ; respecte un filtre Sexe ou Âge s'il existe
+VAR _fs = ISFILTERED ( A_Dim_Sexe )
+VAR _sx = VALUES ( A_Dim_Sexe[CodeSexe] )
+VAR _fa = ISFILTERED ( A_Dim_Age )
+VAR _ag = VALUES ( A_Dim_Age[CodeAge] )
+RETURN
+    CALCULATE (
+        [A Moyenne pondérée],
+        A_Dim_Indicateur[CodeIndicateur] = "GLUCOSE",
+        FILTER ( ALL ( A_Dim_Sexe[CodeSexe] ), IF ( _fs, A_Dim_Sexe[CodeSexe] IN _sx, A_Dim_Sexe[CodeSexe] = "BTSX" ) ),
+        FILTER ( ALL ( A_Dim_Age[CodeAge] ), IF ( _fa, A_Dim_Age[CodeAge] IN _ag, A_Dim_Age[CodeAge] = "ALL" ) )
+    )
+
+// Dossier : KPI   Format : #,0.0
+[3-11 Mortalité par suicide (/100 000)] =
+-- Les deux sexes / tous âges par défaut ; respecte un filtre Sexe ou Âge s'il existe
+VAR _fs = ISFILTERED ( A_Dim_Sexe )
+VAR _sx = VALUES ( A_Dim_Sexe[CodeSexe] )
+VAR _fa = ISFILTERED ( A_Dim_Age )
+VAR _ag = VALUES ( A_Dim_Age[CodeAge] )
+RETURN
+    CALCULATE (
+        [A Moyenne pondérée],
+        A_Dim_Indicateur[CodeIndicateur] = "SUICIDE_RATE",
+        FILTER ( ALL ( A_Dim_Sexe[CodeSexe] ), IF ( _fs, A_Dim_Sexe[CodeSexe] IN _sx, A_Dim_Sexe[CodeSexe] = "BTSX" ) ),
+        FILTER ( ALL ( A_Dim_Age[CodeAge] ), IF ( _fa, A_Dim_Age[CodeAge] IN _ag, A_Dim_Age[CodeAge] = "ALL" ) )
+    )
+
+// Dossier : KPI   Format : +#,0.0;-#,0.0;0
+[3-13 Écart hommes-femmes du taux standardisé] =
+VAR _h = CALCULATE ( [3-02 Taux de mortalité standardisé (/100 000)], A_Dim_Sexe[CodeSexe] = "MLE" )
+VAR _f = CALCULATE ( [3-02 Taux de mortalité standardisé (/100 000)], A_Dim_Sexe[CodeSexe] = "FMLE" )
+RETURN IF ( NOT ISBLANK ( _h ) && NOT ISBLANK ( _f ), _h - _f )
+
+// Dossier : KPI   Format : +#,0.0;-#,0.0;0
+[3-13b Écart hommes-femmes suicide] =
+VAR _h = CALCULATE ( [3-11 Mortalité par suicide (/100 000)], A_Dim_Sexe[CodeSexe] = "MLE" )
+VAR _f = CALCULATE ( [3-11 Mortalité par suicide (/100 000)], A_Dim_Sexe[CodeSexe] = "FMLE" )
+RETURN IF ( NOT ISBLANK ( _h ) && NOT ISBLANK ( _f ), _h - _f )
+
+// Dossier : KPI   Format : +#,0.0;-#,0.0;0
+[3-14 Évolution du taux standardisé sur 5 ans (%)] =
+VAR _an = MAX ( A_Dim_Date[Annee] )
+VAR _t = CALCULATE ( [3-02 Taux de mortalité standardisé (/100 000)], REMOVEFILTERS ( A_Dim_Date ), A_Dim_Date[Annee] = _an )
+VAR _t5 = CALCULATE ( [3-02 Taux de mortalité standardisé (/100 000)], REMOVEFILTERS ( A_Dim_Date ), A_Dim_Date[Annee] = _an - 5 )
+RETURN IF ( NOT ISBLANK ( _t5 ), ( DIVIDE ( _t, _t5 ) - 1 ) * 100 )
+
+// Dossier : Exploration   Format : #,0.0
+[A Valeur de l'indicateur sélectionné] =
+-- à utiliser avec un segment sur A_Dim_Indicateur (une seule valeur)
+-- Les deux sexes / tous âges par défaut ; respecte un filtre Sexe ou Âge s'il existe
+VAR _fs = ISFILTERED ( A_Dim_Sexe )
+VAR _sx = VALUES ( A_Dim_Sexe[CodeSexe] )
+VAR _fa = ISFILTERED ( A_Dim_Age )
+VAR _ag = VALUES ( A_Dim_Age[CodeAge] )
+VAR _regle = SELECTEDVALUE ( A_Dim_Indicateur[RegleAgregation] )
+RETURN
+    IF (
+        HASONEVALUE ( A_Dim_Indicateur[CodeIndicateur] ),
+        CALCULATE (
+            IF ( _regle = "SOMME", [A Somme valeur], [A Moyenne pondérée] ),
+            FILTER ( ALL ( A_Dim_Sexe[CodeSexe] ), IF ( _fs, A_Dim_Sexe[CodeSexe] IN _sx, A_Dim_Sexe[CodeSexe] = "BTSX" ) ),
+            FILTER ( ALL ( A_Dim_Age[CodeAge] ), IF ( _fa, A_Dim_Age[CodeAge] IN _ag, A_Dim_Age[CodeAge] = "ALL" ) )
+        )
+    )
+
+// ================= Étoile B — Épidémies : mesures de la table B_Fact_Epidemies
+
+// Dossier : _Base  (masquée)   Format : #,0.0
+[B Somme valeur] =
+SUM ( B_Fact_Epidemies[Valeur] )
+
+// Dossier : KPI   Format : #,0
+[4-01 Nouveaux cas / détections (hebdo)] =
+CALCULATE ( [B Somme valeur], B_Dim_Metrique[FamilleMetrique] = "Cas", B_Dim_Metrique[Periodicite] = "Hebdomadaire" )
+
+// Dossier : KPI   Format : #,0
+[4-01b Cas de rougeole déclarés (annuels)] =
+CALCULATE ( [B Somme valeur], B_Dim_Metrique[CodeMetrique] = "MEASLES_CASES" )
+
+// Dossier : KPI   Format : #,0
+[4-02 Décès déclarés COVID-19] =
+CALCULATE ( [B Somme valeur], B_Dim_Metrique[CodeMetrique] = "COVID_NEW_DEATHS" )
+
+// Dossier : KPI   Format : #,0.0
+[4-03 Taux d'incidence (/100 000)] =
+VAR _t =
+    ADDCOLUMNS (
+        VALUES ( B_Dim_Pays[ISO3] ),
+        "@n", CALCULATE ( [B Somme valeur], B_Dim_Metrique[CodeMetrique] IN { "COVID_NEW_CASES", "MEASLES_CASES" } ),
+        "@p", CALCULATE ( MAX ( B_Fact_Epidemies[PopulationRef] ), B_Dim_Metrique[CodeMetrique] IN { "COVID_NEW_CASES", "MEASLES_CASES" } )
+    )
+VAR _ok = FILTER ( _t, NOT ISBLANK ( [@n] ) && [@p] > 0 )
+RETURN DIVIDE ( SUMX ( _ok, [@n] ), SUMX ( _ok, [@p] ) ) * 100000
+
+// Dossier : KPI   Format : #,0.0
+[4-04 Taux de mortalité épidémique (/100 000)] =
+VAR _t =
+    ADDCOLUMNS (
+        VALUES ( B_Dim_Pays[ISO3] ),
+        "@n", CALCULATE ( [B Somme valeur], B_Dim_Metrique[CodeMetrique] IN { "COVID_NEW_DEATHS" } ),
+        "@p", CALCULATE ( MAX ( B_Fact_Epidemies[PopulationRef] ), B_Dim_Metrique[CodeMetrique] IN { "COVID_NEW_DEATHS" } )
+    )
+VAR _ok = FILTER ( _t, NOT ISBLANK ( [@n] ) && [@p] > 0 )
+RETURN DIVIDE ( SUMX ( _ok, [@n] ), SUMX ( _ok, [@p] ) ) * 100000
+
+// Dossier : KPI   Format : #,0.0
+[4-05 Taux de positivité influenza (%)] =
+VAR _t =
+    FILTER (
+        ADDCOLUMNS (
+            SUMMARIZE ( B_Fact_Epidemies, B_Dim_Pays[ISO3], B_Dim_Date[DateComplete] ),
+            "@pos", CALCULATE ( [B Somme valeur], B_Dim_Metrique[CodeMetrique] = "FLU_POS_ALL" ),
+            "@n", CALCULATE ( [B Somme valeur], B_Dim_Metrique[CodeMetrique] = "FLU_SPEC_PROCESSED" )
+        ),
+        [@n] > 0
+    )
+RETURN DIVIDE ( SUMX ( _t, [@pos] ), SUMX ( _t, [@n] ) ) * 100
+
+// Dossier : KPI   Format : #,0.0
+[4-06 Moyenne mobile 4 semaines] =
+VAR _d = MAX ( B_Dim_Date[DateComplete] )
+RETURN
+    CALCULATE (
+        AVERAGEX ( VALUES ( B_Dim_Date[DateComplete] ), [4-01 Nouveaux cas / détections (hebdo)] ),
+        REMOVEFILTERS ( B_Dim_Date ),
+        B_Dim_Date[DateComplete] > _d - 28,
+        B_Dim_Date[DateComplete] <= _d
+    )
+
+// Dossier : KPI   Format : +#,0.0;-#,0.0;0
+[4-07 Taux de croissance hebdomadaire (%)] =
+VAR _d = MAX ( B_Dim_Date[DateComplete] )
+VAR _now = [4-06 Moyenne mobile 4 semaines]
+VAR _prev = CALCULATE ( [4-06 Moyenne mobile 4 semaines], REMOVEFILTERS ( B_Dim_Date ), B_Dim_Date[DateComplete] = _d - 7 )
+RETURN IF ( NOT ISBLANK ( _prev ) && _prev <> 0, DIVIDE ( _now - _prev, _prev ) * 100 )
+
+// Dossier : KPI   Format : #,0.0
+[4-08 Pic épidémique (moyenne mobile max)] =
+MAXX ( VALUES ( B_Dim_Date[DateComplete] ), [4-06 Moyenne mobile 4 semaines] )
+
+// Dossier : KPI   Format : dd/mm/yyyy
+[4-08b Date du pic] =
+VAR _pic = [4-08 Pic épidémique (moyenne mobile max)]
+RETURN MINX ( FILTER ( VALUES ( B_Dim_Date[DateComplete] ), [4-06 Moyenne mobile 4 semaines] = _pic ), B_Dim_Date[DateComplete] )
+
+// Dossier : KPI   Format : #,0.0
+[4-09 Amplitude de la vague] =
+-- pic de la période sélectionnée - niveau de base (médiane des 4 semaines précédant la période)
+VAR _d0 = MIN ( B_Dim_Date[DateComplete] )
+VAR _base =
+    CALCULATE (
+        MEDIANX ( VALUES ( B_Dim_Date[DateComplete] ), [4-01 Nouveaux cas / détections (hebdo)] ),
+        REMOVEFILTERS ( B_Dim_Date ),
+        B_Dim_Date[DateComplete] >= _d0 - 28,
+        B_Dim_Date[DateComplete] < _d0
+    )
+RETURN [4-08 Pic épidémique (moyenne mobile max)] - COALESCE ( _base, 0 )
+
+// Dossier : Paramètres   Format : #,0.0
+[Seuil d'activité épidémique] =
+-- semaine active si moyenne mobile >= 25 % du pic de la période (paramètre modifiable)
+0.25 * [4-08 Pic épidémique (moyenne mobile max)]
+
+// Dossier : KPI   Format : #,0
+[4-11 Semaines avec activité épidémique] =
+VAR _s = [Seuil d'activité épidémique]
+RETURN
+    COUNTROWS (
+        FILTER ( VALUES ( B_Dim_Date[DateComplete] ),
+            VAR _mm = [4-06 Moyenne mobile 4 semaines] RETURN NOT ISBLANK ( _mm ) && _mm >= _s && _s > 0 )
+    )
+
+// Dossier : KPI   Format : #,0
+[4-10 Durée de la vague (semaines)] =
+VAR _s = [Seuil d'activité épidémique]
+VAR _actives =
+    FILTER ( VALUES ( B_Dim_Date[DateComplete] ),
+        VAR _mm = [4-06 Moyenne mobile 4 semaines] RETURN NOT ISBLANK ( _mm ) && _mm >= _s && _s > 0 )
+VAR _deb = MINX ( _actives, B_Dim_Date[DateComplete] )
+VAR _fin = MAXX ( _actives, B_Dim_Date[DateComplete] )
+RETURN IF ( NOT ISBLANK ( _deb ), INT ( ( _fin - _deb ) / 7 ) + 1 )
+
+// Dossier : KPI   Format : #,0
+[4-12 Pays touchés] =
+COUNTROWS ( FILTER ( VALUES ( B_Dim_Pays[ISO3] ), [4-01 Nouveaux cas / détections (hebdo)] > 0 ) )
+
+// ================= Étoile C — Vaccination : mesures de la table C_Fact_Vaccination
+
+// Dossier : _Base  (masquée)   Format : #,0.0
+[C Somme valeur] =
+SUM ( C_Fact_Vaccination[Valeur] )
+
+// Dossier : KPI   Format : #,0.0
+[5-01 Taux de couverture vaccinale (%)] =
+-- moyenne pondérée par les nourrissons survivants (proxy) ; simple moyenne si poids absent
+CALCULATE (
+    VAR _num = SUMX ( C_Fact_Vaccination, C_Fact_Vaccination[Valeur] * C_Fact_Vaccination[PopCibleRef] )
+    VAR _den = SUMX ( FILTER ( C_Fact_Vaccination, NOT ISBLANK ( C_Fact_Vaccination[PopCibleRef] ) ), C_Fact_Vaccination[PopCibleRef] )
+    RETURN IF ( _den > 0, DIVIDE ( _num, _den ), AVERAGE ( C_Fact_Vaccination[Valeur] ) ),
+    C_Dim_Metrique[CodeMetrique] = "COVERAGE_PCT"
+)
+
+// Dossier : KPI   Format : #,0.0
+[5-02 Couverture COVID-19 complète (%)] =
+VAR _t =
+    ADDCOLUMNS (
+        VALUES ( C_Dim_Pays[ISO3] ),
+        "@pf", CALCULATE ( LASTNONBLANKVALUE ( C_Dim_Date[DateComplete], SUM ( C_Fact_Vaccination[Valeur] ) ), C_Dim_Metrique[CodeMetrique] = "COVID_PEOPLE_FULLY" ),
+        "@pop", CALCULATE ( MAX ( C_Fact_Vaccination[PopulationRef] ), C_Dim_Metrique[CodeMetrique] = "COVID_PEOPLE_FULLY" )
+    )
+VAR _ok = FILTER ( _t, NOT ISBLANK ( [@pf] ) && [@pop] > 0 )
+RETURN DIVIDE ( SUMX ( _ok, [@pf] ), SUMX ( _ok, [@pop] ) ) * 100
+
+// Dossier : KPI   Format : #,0
+[5-03 Population vaccinée estimée] =
+VAR _an = MAX ( C_Dim_Date[Annee] )
+RETURN
+    CALCULATE (
+        SUMX ( C_Fact_Vaccination, C_Fact_Vaccination[Valeur] / 100 * C_Fact_Vaccination[PopCibleRef] ),
+        C_Dim_Metrique[CodeMetrique] = "COVERAGE_PCT",
+        REMOVEFILTERS ( C_Dim_Date ), C_Dim_Date[Annee] = _an
+    )
+
+// Dossier : KPI   Format : #,0
+[5-04 Doses COVID-19 administrées] =
+CALCULATE ( [C Somme valeur], C_Dim_Metrique[CodeMetrique] = "COVID_DOSES_NEW" )
+
+// Dossier : KPI   Format : +#,0.0;-#,0.0;0
+[5-05 Écart à la cible (points)] =
+IF ( HASONEVALUE ( C_Dim_Antigene[CodeAntigene] ),
+    VAR _v = [5-01 Taux de couverture vaccinale (%)]
+    RETURN IF ( NOT ISBLANK ( _v ), _v - SELECTEDVALUE ( C_Dim_Antigene[CiblePct] ) ) )
+
+// Dossier : KPI   Format : #,0
+[5-06 Pays sous la cible] =
+COUNTROWS ( FILTER ( VALUES ( C_Dim_Pays[ISO3] ), [5-05 Écart à la cible (points)] < 0 ) )
+
+// Dossier : KPI   Format : #,0.0
+[5-06b Part des pays sous la cible (%)] =
+VAR _n = COUNTROWS ( FILTER ( VALUES ( C_Dim_Pays[ISO3] ), NOT ISBLANK ( [5-01 Taux de couverture vaccinale (%)] ) ) )
+RETURN DIVIDE ( [5-06 Pays sous la cible], _n ) * 100
+
+// Dossier : KPI   Format : #,0
+[5-07 Enfants zéro dose (proxy)] =
+VAR _an = MAX ( C_Dim_Date[Annee] )
+RETURN
+    CALCULATE (
+        SUMX ( C_Fact_Vaccination, C_Fact_Vaccination[PopCibleRef] * ( 1 - C_Fact_Vaccination[Valeur] / 100 ) ),
+        C_Dim_Metrique[CodeMetrique] = "COVERAGE_PCT",
+        C_Dim_Antigene[CodeAntigene] = "DTP1",
+        REMOVEFILTERS ( C_Dim_Date ), C_Dim_Date[Annee] = _an
+    )
+
+// Dossier : KPI   Format : +#,0.0;-#,0.0;0
+[5-08 Variation annuelle de la couverture (points)] =
+VAR _an = MAX ( C_Dim_Date[Annee] )
+VAR _v = CALCULATE ( [5-01 Taux de couverture vaccinale (%)], REMOVEFILTERS ( C_Dim_Date ), C_Dim_Date[Annee] = _an )
+VAR _p = CALCULATE ( [5-01 Taux de couverture vaccinale (%)], REMOVEFILTERS ( C_Dim_Date ), C_Dim_Date[Annee] = _an - 1 )
+RETURN IF ( NOT ISBLANK ( _v ) && NOT ISBLANK ( _p ), _v - _p )
+
+// Dossier : KPI   Format : +#,0.0;-#,0.0;0
+[5-09 Variation depuis 2019 (points)] =
+VAR _an = MAX ( C_Dim_Date[Annee] )
+VAR _v = CALCULATE ( [5-01 Taux de couverture vaccinale (%)], REMOVEFILTERS ( C_Dim_Date ), C_Dim_Date[Annee] = _an )
+VAR _r = CALCULATE ( [5-01 Taux de couverture vaccinale (%)], REMOVEFILTERS ( C_Dim_Date ), C_Dim_Date[Annee] = 2019 )
+RETURN IF ( NOT ISBLANK ( _v ) && NOT ISBLANK ( _r ), _v - _r )
+
+// Dossier : KPI   Format : 0
+[5-10 Classement des pays] =
+IF ( HASONEVALUE ( C_Dim_Pays[Pays] ) && NOT ISBLANK ( [5-01 Taux de couverture vaccinale (%)] ),
+    RANKX ( ALLSELECTED ( C_Dim_Pays[Pays] ), [5-01 Taux de couverture vaccinale (%)], , DESC, DENSE ) )
+
+// Dossier : KPI   Format : #,0.0
+[5-11 Taux d'abandon DTP1 → DTP3 (%)] =
+VAR _d1 = CALCULATE ( [5-01 Taux de couverture vaccinale (%)], C_Dim_Antigene[CodeAntigene] = "DTP1" )
+VAR _d3 = CALCULATE ( [5-01 Taux de couverture vaccinale (%)], C_Dim_Antigene[CodeAntigene] = "DTP3" )
+RETURN IF ( NOT ISBLANK ( _d1 ) && NOT ISBLANK ( _d3 ), DIVIDE ( _d1 - _d3, _d1 ) * 100 )
+
+// ================= Étoile D — Systèmes de santé : mesures de la table D_Fact_SystemesSante
+
+// Dossier : _Base  (masquée)   Format : #,0.0
+[D Moyenne pondérée] =
+VAR _num = SUMX ( D_Fact_SystemesSante, D_Fact_SystemesSante[Valeur] * D_Fact_SystemesSante[PopulationRef] )
+VAR _den = SUMX ( FILTER ( D_Fact_SystemesSante, NOT ISBLANK ( D_Fact_SystemesSante[PopulationRef] ) ), D_Fact_SystemesSante[PopulationRef] )
+RETURN IF ( _den > 0, DIVIDE ( _num, _den ), AVERAGE ( D_Fact_SystemesSante[Valeur] ) )
+
+// Dossier : KPI   Format : #,0.00
+[1-10 Médecins pour 1 000 hab.] =
+-- dernière valeur disponible <= année sélectionnée, par pays, puis moyenne pondérée par la population
+VAR _an = MAX ( D_Dim_Date[Annee] )
+VAR _t =
+    ADDCOLUMNS (
+        ADDCOLUMNS (
+            VALUES ( D_Dim_Pays[ISO3] ),
+            "@a", CALCULATE ( MAXX ( D_Fact_SystemesSante, RELATED ( D_Dim_Date[Annee] ) ), D_Dim_Indicateur[CodeIndicateur] = "PHYS", REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] <= _an )
+        ),
+        "@v", VAR _y = [@a] RETURN CALCULATE ( AVERAGE ( D_Fact_SystemesSante[Valeur] ), D_Dim_Indicateur[CodeIndicateur] = "PHYS", REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] = _y ),
+        "@w", VAR _y = [@a] RETURN CALCULATE ( MAX ( D_Fact_SystemesSante[PopulationRef] ), D_Dim_Indicateur[CodeIndicateur] = "PHYS", REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] = _y )
+    )
+VAR _ok = FILTER ( _t, NOT ISBLANK ( [@v] ) )
+VAR _den = SUMX ( _ok, [@w] )
+RETURN IF ( _den > 0, DIVIDE ( SUMX ( _ok, [@v] * [@w] ), _den ), AVERAGEX ( _ok, [@v] ) )
+
+// Dossier : KPI   Format : #,0.00
+[1-11 Infirmiers et sages-femmes pour 1 000 hab.] =
+-- dernière valeur disponible <= année sélectionnée, par pays, puis moyenne pondérée par la population
+VAR _an = MAX ( D_Dim_Date[Annee] )
+VAR _t =
+    ADDCOLUMNS (
+        ADDCOLUMNS (
+            VALUES ( D_Dim_Pays[ISO3] ),
+            "@a", CALCULATE ( MAXX ( D_Fact_SystemesSante, RELATED ( D_Dim_Date[Annee] ) ), D_Dim_Indicateur[CodeIndicateur] = "NURSES", REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] <= _an )
+        ),
+        "@v", VAR _y = [@a] RETURN CALCULATE ( AVERAGE ( D_Fact_SystemesSante[Valeur] ), D_Dim_Indicateur[CodeIndicateur] = "NURSES", REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] = _y ),
+        "@w", VAR _y = [@a] RETURN CALCULATE ( MAX ( D_Fact_SystemesSante[PopulationRef] ), D_Dim_Indicateur[CodeIndicateur] = "NURSES", REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] = _y )
+    )
+VAR _ok = FILTER ( _t, NOT ISBLANK ( [@v] ) )
+VAR _den = SUMX ( _ok, [@w] )
+RETURN IF ( _den > 0, DIVIDE ( SUMX ( _ok, [@v] * [@w] ), _den ), AVERAGEX ( _ok, [@v] ) )
+
+// Dossier : KPI   Format : #,0.00
+[1-13 Dépenses courantes de santé (% PIB)] =
+-- dernière valeur disponible <= année sélectionnée, par pays, puis moyenne pondérée par la population
+VAR _an = MAX ( D_Dim_Date[Annee] )
+VAR _t =
+    ADDCOLUMNS (
+        ADDCOLUMNS (
+            VALUES ( D_Dim_Pays[ISO3] ),
+            "@a", CALCULATE ( MAXX ( D_Fact_SystemesSante, RELATED ( D_Dim_Date[Annee] ) ), D_Dim_Indicateur[CodeIndicateur] = "CHE_GDP", REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] <= _an )
+        ),
+        "@v", VAR _y = [@a] RETURN CALCULATE ( AVERAGE ( D_Fact_SystemesSante[Valeur] ), D_Dim_Indicateur[CodeIndicateur] = "CHE_GDP", REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] = _y ),
+        "@w", VAR _y = [@a] RETURN CALCULATE ( MAX ( D_Fact_SystemesSante[PopulationRef] ), D_Dim_Indicateur[CodeIndicateur] = "CHE_GDP", REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] = _y )
+    )
+VAR _ok = FILTER ( _t, NOT ISBLANK ( [@v] ) )
+VAR _den = SUMX ( _ok, [@w] )
+RETURN IF ( _den > 0, DIVIDE ( SUMX ( _ok, [@v] * [@w] ), _den ), AVERAGEX ( _ok, [@v] ) )
+
+// Dossier : KPI   Format : #,0.00
+[1-14 Dépenses de santé par habitant (US$)] =
+-- dernière valeur disponible <= année sélectionnée, par pays, puis moyenne pondérée par la population
+VAR _an = MAX ( D_Dim_Date[Annee] )
+VAR _t =
+    ADDCOLUMNS (
+        ADDCOLUMNS (
+            VALUES ( D_Dim_Pays[ISO3] ),
+            "@a", CALCULATE ( MAXX ( D_Fact_SystemesSante, RELATED ( D_Dim_Date[Annee] ) ), D_Dim_Indicateur[CodeIndicateur] = "CHE_PC", REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] <= _an )
+        ),
+        "@v", VAR _y = [@a] RETURN CALCULATE ( AVERAGE ( D_Fact_SystemesSante[Valeur] ), D_Dim_Indicateur[CodeIndicateur] = "CHE_PC", REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] = _y ),
+        "@w", VAR _y = [@a] RETURN CALCULATE ( MAX ( D_Fact_SystemesSante[PopulationRef] ), D_Dim_Indicateur[CodeIndicateur] = "CHE_PC", REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] = _y )
+    )
+VAR _ok = FILTER ( _t, NOT ISBLANK ( [@v] ) )
+VAR _den = SUMX ( _ok, [@w] )
+RETURN IF ( _den > 0, DIVIDE ( SUMX ( _ok, [@v] * [@w] ), _den ), AVERAGEX ( _ok, [@v] ) )
+
+// Dossier : KPI   Format : #,0.00
+[1-15 Part des paiements directs (%)] =
+-- dernière valeur disponible <= année sélectionnée, par pays, puis moyenne pondérée par la population
+VAR _an = MAX ( D_Dim_Date[Annee] )
+VAR _t =
+    ADDCOLUMNS (
+        ADDCOLUMNS (
+            VALUES ( D_Dim_Pays[ISO3] ),
+            "@a", CALCULATE ( MAXX ( D_Fact_SystemesSante, RELATED ( D_Dim_Date[Annee] ) ), D_Dim_Indicateur[CodeIndicateur] = "OOP_CHE", REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] <= _an )
+        ),
+        "@v", VAR _y = [@a] RETURN CALCULATE ( AVERAGE ( D_Fact_SystemesSante[Valeur] ), D_Dim_Indicateur[CodeIndicateur] = "OOP_CHE", REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] = _y ),
+        "@w", VAR _y = [@a] RETURN CALCULATE ( MAX ( D_Fact_SystemesSante[PopulationRef] ), D_Dim_Indicateur[CodeIndicateur] = "OOP_CHE", REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] = _y )
+    )
+VAR _ok = FILTER ( _t, NOT ISBLANK ( [@v] ) )
+VAR _den = SUMX ( _ok, [@w] )
+RETURN IF ( _den > 0, DIVIDE ( SUMX ( _ok, [@v] * [@w] ), _den ), AVERAGEX ( _ok, [@v] ) )
+
+// Dossier : KPI   Format : #,0.00
+[1-16 Indice de couverture des services (0-100)] =
+-- dernière valeur disponible <= année sélectionnée, par pays, puis moyenne pondérée par la population
+VAR _an = MAX ( D_Dim_Date[Annee] )
+VAR _t =
+    ADDCOLUMNS (
+        ADDCOLUMNS (
+            VALUES ( D_Dim_Pays[ISO3] ),
+            "@a", CALCULATE ( MAXX ( D_Fact_SystemesSante, RELATED ( D_Dim_Date[Annee] ) ), D_Dim_Indicateur[CodeIndicateur] = "UHC_SCI", REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] <= _an )
+        ),
+        "@v", VAR _y = [@a] RETURN CALCULATE ( AVERAGE ( D_Fact_SystemesSante[Valeur] ), D_Dim_Indicateur[CodeIndicateur] = "UHC_SCI", REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] = _y ),
+        "@w", VAR _y = [@a] RETURN CALCULATE ( MAX ( D_Fact_SystemesSante[PopulationRef] ), D_Dim_Indicateur[CodeIndicateur] = "UHC_SCI", REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] = _y )
+    )
+VAR _ok = FILTER ( _t, NOT ISBLANK ( [@v] ) )
+VAR _den = SUMX ( _ok, [@w] )
+RETURN IF ( _den > 0, DIVIDE ( SUMX ( _ok, [@v] * [@w] ), _den ), AVERAGEX ( _ok, [@v] ) )
+
+// Dossier : KPI   Format : #,0.00
+[2-01 Lits d'hôpital pour 1 000 hab.] =
+-- dernière valeur disponible <= année sélectionnée, par pays, puis moyenne pondérée par la population
+VAR _an = MAX ( D_Dim_Date[Annee] )
+VAR _t =
+    ADDCOLUMNS (
+        ADDCOLUMNS (
+            VALUES ( D_Dim_Pays[ISO3] ),
+            "@a", CALCULATE ( MAXX ( D_Fact_SystemesSante, RELATED ( D_Dim_Date[Annee] ) ), D_Dim_Indicateur[CodeIndicateur] = "BEDS", REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] <= _an )
+        ),
+        "@v", VAR _y = [@a] RETURN CALCULATE ( AVERAGE ( D_Fact_SystemesSante[Valeur] ), D_Dim_Indicateur[CodeIndicateur] = "BEDS", REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] = _y ),
+        "@w", VAR _y = [@a] RETURN CALCULATE ( MAX ( D_Fact_SystemesSante[PopulationRef] ), D_Dim_Indicateur[CodeIndicateur] = "BEDS", REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] = _y )
+    )
+VAR _ok = FILTER ( _t, NOT ISBLANK ( [@v] ) )
+VAR _den = SUMX ( _ok, [@w] )
+RETURN IF ( _den > 0, DIVIDE ( SUMX ( _ok, [@v] * [@w] ), _den ), AVERAGEX ( _ok, [@v] ) )
+
+// Dossier : KPI   Format : #,0.00
+[2-03 Densité de scanners CT (par million)] =
+-- dernière valeur disponible <= année sélectionnée, par pays, puis moyenne pondérée par la population
+VAR _an = MAX ( D_Dim_Date[Annee] )
+VAR _t =
+    ADDCOLUMNS (
+        ADDCOLUMNS (
+            VALUES ( D_Dim_Pays[ISO3] ),
+            "@a", CALCULATE ( MAXX ( D_Fact_SystemesSante, RELATED ( D_Dim_Date[Annee] ) ), D_Dim_Indicateur[CodeIndicateur] = "DEV_CT", REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] <= _an )
+        ),
+        "@v", VAR _y = [@a] RETURN CALCULATE ( AVERAGE ( D_Fact_SystemesSante[Valeur] ), D_Dim_Indicateur[CodeIndicateur] = "DEV_CT", REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] = _y ),
+        "@w", VAR _y = [@a] RETURN CALCULATE ( MAX ( D_Fact_SystemesSante[PopulationRef] ), D_Dim_Indicateur[CodeIndicateur] = "DEV_CT", REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] = _y )
+    )
+VAR _ok = FILTER ( _t, NOT ISBLANK ( [@v] ) )
+VAR _den = SUMX ( _ok, [@w] )
+RETURN IF ( _den > 0, DIVIDE ( SUMX ( _ok, [@v] * [@w] ), _den ), AVERAGEX ( _ok, [@v] ) )
+
+// Dossier : KPI   Format : #,0.00
+[2-04 Densité d'IRM (par million)] =
+-- dernière valeur disponible <= année sélectionnée, par pays, puis moyenne pondérée par la population
+VAR _an = MAX ( D_Dim_Date[Annee] )
+VAR _t =
+    ADDCOLUMNS (
+        ADDCOLUMNS (
+            VALUES ( D_Dim_Pays[ISO3] ),
+            "@a", CALCULATE ( MAXX ( D_Fact_SystemesSante, RELATED ( D_Dim_Date[Annee] ) ), D_Dim_Indicateur[CodeIndicateur] = "DEV_MRI", REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] <= _an )
+        ),
+        "@v", VAR _y = [@a] RETURN CALCULATE ( AVERAGE ( D_Fact_SystemesSante[Valeur] ), D_Dim_Indicateur[CodeIndicateur] = "DEV_MRI", REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] = _y ),
+        "@w", VAR _y = [@a] RETURN CALCULATE ( MAX ( D_Fact_SystemesSante[PopulationRef] ), D_Dim_Indicateur[CodeIndicateur] = "DEV_MRI", REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] = _y )
+    )
+VAR _ok = FILTER ( _t, NOT ISBLANK ( [@v] ) )
+VAR _den = SUMX ( _ok, [@w] )
+RETURN IF ( _den > 0, DIVIDE ( SUMX ( _ok, [@v] * [@w] ), _den ), AVERAGEX ( _ok, [@v] ) )
+
+// Dossier : KPI   Format : #,0.00
+[2-05 Densité de radiothérapie (par million)] =
+-- dernière valeur disponible <= année sélectionnée, par pays, puis moyenne pondérée par la population
+VAR _an = MAX ( D_Dim_Date[Annee] )
+VAR _t =
+    ADDCOLUMNS (
+        ADDCOLUMNS (
+            VALUES ( D_Dim_Pays[ISO3] ),
+            "@a", CALCULATE ( MAXX ( D_Fact_SystemesSante, RELATED ( D_Dim_Date[Annee] ) ), D_Dim_Indicateur[CodeIndicateur] = "DEV_RT", REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] <= _an )
+        ),
+        "@v", VAR _y = [@a] RETURN CALCULATE ( AVERAGE ( D_Fact_SystemesSante[Valeur] ), D_Dim_Indicateur[CodeIndicateur] = "DEV_RT", REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] = _y ),
+        "@w", VAR _y = [@a] RETURN CALCULATE ( MAX ( D_Fact_SystemesSante[PopulationRef] ), D_Dim_Indicateur[CodeIndicateur] = "DEV_RT", REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] = _y )
+    )
+VAR _ok = FILTER ( _t, NOT ISBLANK ( [@v] ) )
+VAR _den = SUMX ( _ok, [@w] )
+RETURN IF ( _den > 0, DIVIDE ( SUMX ( _ok, [@v] * [@w] ), _den ), AVERAGEX ( _ok, [@v] ) )
+
+// Dossier : KPI   Format : #,0.00
+[2-06a Densité de TEP (par million)] =
+-- dernière valeur disponible <= année sélectionnée, par pays, puis moyenne pondérée par la population
+VAR _an = MAX ( D_Dim_Date[Annee] )
+VAR _t =
+    ADDCOLUMNS (
+        ADDCOLUMNS (
+            VALUES ( D_Dim_Pays[ISO3] ),
+            "@a", CALCULATE ( MAXX ( D_Fact_SystemesSante, RELATED ( D_Dim_Date[Annee] ) ), D_Dim_Indicateur[CodeIndicateur] = "DEV_PET", REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] <= _an )
+        ),
+        "@v", VAR _y = [@a] RETURN CALCULATE ( AVERAGE ( D_Fact_SystemesSante[Valeur] ), D_Dim_Indicateur[CodeIndicateur] = "DEV_PET", REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] = _y ),
+        "@w", VAR _y = [@a] RETURN CALCULATE ( MAX ( D_Fact_SystemesSante[PopulationRef] ), D_Dim_Indicateur[CodeIndicateur] = "DEV_PET", REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] = _y )
+    )
+VAR _ok = FILTER ( _t, NOT ISBLANK ( [@v] ) )
+VAR _den = SUMX ( _ok, [@w] )
+RETURN IF ( _den > 0, DIVIDE ( SUMX ( _ok, [@v] * [@w] ), _den ), AVERAGEX ( _ok, [@v] ) )
+
+// Dossier : KPI   Format : #,0.00
+[2-06b Densité de gamma-caméras (par million)] =
+-- dernière valeur disponible <= année sélectionnée, par pays, puis moyenne pondérée par la population
+VAR _an = MAX ( D_Dim_Date[Annee] )
+VAR _t =
+    ADDCOLUMNS (
+        ADDCOLUMNS (
+            VALUES ( D_Dim_Pays[ISO3] ),
+            "@a", CALCULATE ( MAXX ( D_Fact_SystemesSante, RELATED ( D_Dim_Date[Annee] ) ), D_Dim_Indicateur[CodeIndicateur] = "DEV_GAMMA", REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] <= _an )
+        ),
+        "@v", VAR _y = [@a] RETURN CALCULATE ( AVERAGE ( D_Fact_SystemesSante[Valeur] ), D_Dim_Indicateur[CodeIndicateur] = "DEV_GAMMA", REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] = _y ),
+        "@w", VAR _y = [@a] RETURN CALCULATE ( MAX ( D_Fact_SystemesSante[PopulationRef] ), D_Dim_Indicateur[CodeIndicateur] = "DEV_GAMMA", REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] = _y )
+    )
+VAR _ok = FILTER ( _t, NOT ISBLANK ( [@v] ) )
+VAR _den = SUMX ( _ok, [@w] )
+RETURN IF ( _den > 0, DIVIDE ( SUMX ( _ok, [@v] * [@w] ), _den ), AVERAGEX ( _ok, [@v] ) )
+
+// Dossier : KPI   Format : #,0.00
+[2-07 Densité de mammographes (par million de femmes 50-69 ans)] =
+-- dernière valeur disponible <= année sélectionnée, par pays, puis moyenne pondérée par la population
+VAR _an = MAX ( D_Dim_Date[Annee] )
+VAR _t =
+    ADDCOLUMNS (
+        ADDCOLUMNS (
+            VALUES ( D_Dim_Pays[ISO3] ),
+            "@a", CALCULATE ( MAXX ( D_Fact_SystemesSante, RELATED ( D_Dim_Date[Annee] ) ), D_Dim_Indicateur[CodeIndicateur] = "DEV_MAMMO", REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] <= _an )
+        ),
+        "@v", VAR _y = [@a] RETURN CALCULATE ( AVERAGE ( D_Fact_SystemesSante[Valeur] ), D_Dim_Indicateur[CodeIndicateur] = "DEV_MAMMO", REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] = _y ),
+        "@w", VAR _y = [@a] RETURN CALCULATE ( MAX ( D_Fact_SystemesSante[PopulationRef] ), D_Dim_Indicateur[CodeIndicateur] = "DEV_MAMMO", REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] = _y )
+    )
+VAR _ok = FILTER ( _t, NOT ISBLANK ( [@v] ) )
+VAR _den = SUMX ( _ok, [@w] )
+RETURN AVERAGEX ( _ok, [@v] )
+
+// Dossier : KPI   Format : #,0.00
+[1-12 Professionnels de santé pour 1 000 hab.] =
+VAR _m = [1-10 Médecins pour 1 000 hab.]
+VAR _i = [1-11 Infirmiers et sages-femmes pour 1 000 hab.]
+RETURN IF ( NOT ISBLANK ( _m ) && NOT ISBLANK ( _i ), _m + _i )
+
+// Dossier : KPI   Format : #,0.00
+[2-08 Densité d'imagerie lourde CT + IRM (/100 000)] =
+VAR _ct = [2-03 Densité de scanners CT (par million)]
+VAR _irm = [2-04 Densité d'IRM (par million)]
+RETURN IF ( NOT ISBLANK ( _ct ) && NOT ISBLANK ( _irm ), ( _ct + _irm ) / 10 )
+
+// Dossier : Exploration   Format : #,0.00
+[D Dernière valeur (indicateur sélectionné)] =
+-- dernière valeur disponible <= année sélectionnée, par pays, puis moyenne pondérée par la population
+VAR _an = MAX ( D_Dim_Date[Annee] )
+VAR _t =
+    ADDCOLUMNS (
+        ADDCOLUMNS (
+            VALUES ( D_Dim_Pays[ISO3] ),
+            "@a", CALCULATE ( MAXX ( D_Fact_SystemesSante, RELATED ( D_Dim_Date[Annee] ) ), REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] <= _an )
+        ),
+        "@v", VAR _y = [@a] RETURN CALCULATE ( AVERAGE ( D_Fact_SystemesSante[Valeur] ), REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] = _y ),
+        "@w", VAR _y = [@a] RETURN CALCULATE ( MAX ( D_Fact_SystemesSante[PopulationRef] ), REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] = _y )
+    )
+VAR _ok = FILTER ( _t, NOT ISBLANK ( [@v] ) )
+VAR _den = SUMX ( _ok, [@w] )
+RETURN IF ( HASONEVALUE ( D_Dim_Indicateur[CodeIndicateur] ), IF ( _den > 0, DIVIDE ( SUMX ( _ok, [@v] * [@w] ), _den ), AVERAGEX ( _ok, [@v] ) ) )
+
+// Dossier : KPI   Format : +#,0.0;-#,0.0;0
+[2-10 Variation entre deux millésimes (%)] =
+-- indicateur sélectionné : dernier millésime <= année affichée vs millésime précédent
+VAR _an = MAX ( D_Dim_Date[Annee] )
+VAR _y1 = CALCULATE ( MAXX ( D_Fact_SystemesSante, RELATED ( D_Dim_Date[Annee] ) ), REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] <= _an )
+VAR _y0 = CALCULATE ( MAXX ( D_Fact_SystemesSante, RELATED ( D_Dim_Date[Annee] ) ), REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] < _y1 )
+VAR _v1 = CALCULATE ( [D Moyenne pondérée], REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] = _y1 )
+VAR _v0 = CALCULATE ( [D Moyenne pondérée], REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] = _y0 )
+RETURN IF ( HASONEVALUE ( D_Dim_Indicateur[CodeIndicateur] ) && NOT ISBLANK ( _v0 ) && _v0 <> 0, ( DIVIDE ( _v1, _v0 ) - 1 ) * 100 )
+
+// Dossier : KPI   Format : +#,0.0;-#,0.0;0
+[2-11 Variation des lits sur 5 ans (%)] =
+VAR _an = MAX ( D_Dim_Date[Annee] )
+VAR _v = CALCULATE ( [D Moyenne pondérée], D_Dim_Indicateur[CodeIndicateur] = "BEDS", REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] = _an )
+VAR _p = CALCULATE ( [D Moyenne pondérée], D_Dim_Indicateur[CodeIndicateur] = "BEDS", REMOVEFILTERS ( D_Dim_Date ), D_Dim_Date[Annee] = _an - 5 )
+RETURN IF ( NOT ISBLANK ( _v ) && NOT ISBLANK ( _p ) && _p <> 0, ( DIVIDE ( _v, _p ) - 1 ) * 100 )
+
+// Dossier : KPI   Format : +#,0.00;-#,0.00;0
+[2-12 Écart à la médiane du groupe de revenu] =
+VAR _grp = SELECTEDVALUE ( D_Dim_Pays[GroupeRevenu] )
+VAR _v = [D Dernière valeur (indicateur sélectionné)]
+VAR _med =
+    CALCULATE (
+        MEDIANX ( VALUES ( D_Dim_Pays[ISO3] ), [D Dernière valeur (indicateur sélectionné)] ),
+        REMOVEFILTERS ( D_Dim_Pays ), D_Dim_Pays[GroupeRevenu] = _grp
+    )
+RETURN IF ( HASONEVALUE ( D_Dim_Pays[ISO3] ) && NOT ISBLANK ( _v ), _v - _med )
+
+// Dossier : KPI   Format : #,0.0
+[2-13 Taux de renseignement (%)] =
+VAR _avec = CALCULATE ( DISTINCTCOUNT ( D_Fact_SystemesSante[D_CountryKey] ) )
+VAR _perimetre = COUNTROWS ( ALLSELECTED ( D_Dim_Pays ) )
+RETURN DIVIDE ( _avec, _perimetre ) * 100
+
+// ================= Étoile E — Profils pays & prévision : mesures de la table E_Fact_ProfilsML
+
+// Dossier : Affichage   Format : 
+[Avertissement] =
+"Association statistique — aucune interprétation causale. Espérance de vie modélisée (OMS GHE)."
+
+// Dossier : KPI   Format : #,0.0
+[6-01 Espérance de vie prédite] =
+CALCULATE ( AVERAGE ( E_Fact_ProfilsML[Valeur] ), E_Dim_Metrique[CodeMetrique] = "LE_PREDICTED" )
+
+// Dossier : KPI   Format : #,0.0
+[6-01b Espérance de vie observée] =
+CALCULATE ( AVERAGE ( E_Fact_ProfilsML[Valeur] ), E_Dim_Metrique[CodeMetrique] = "LE_ACTUAL" )
+
+// Dossier : KPI   Format : +#,0.00;-#,0.00;0
+[6-02 Erreur de prédiction (années)] =
+CALCULATE ( AVERAGE ( E_Fact_ProfilsML[Valeur] ), E_Dim_Metrique[CodeMetrique] = "PRED_ERROR" )
+
+// Dossier : KPI   Format : #,0.00
+[6-03 Erreur absolue (années)] =
+CALCULATE ( AVERAGE ( E_Fact_ProfilsML[Valeur] ), E_Dim_Metrique[CodeMetrique] = "ABS_ERROR" )
+
+// Dossier : KPI   Format : #,0.00
+[6-04 MAE (années)] =
+-- avec un pays filtré : recalcul sur ses prédictions ; sinon métrique globale calculée en Python
+IF (
+    ISFILTERED ( E_Dim_Pays ),
+    [6-03 Erreur absolue (années)],
+    IF ( HASONEVALUE ( E_Dim_Modele[CodeModele] ) && HASONEVALUE ( E_Dim_JeuEvaluation[CodeJeu] ),
+        CALCULATE ( AVERAGE ( E_Fact_ProfilsML[Valeur] ), E_Dim_Metrique[CodeMetrique] = "MAE" ) )
+)
+
+// Dossier : KPI   Format : #,0.00
+[6-05 RMSE (années)] =
+-- avec un pays filtré : recalcul sur ses prédictions ; sinon métrique globale calculée en Python
+IF (
+    ISFILTERED ( E_Dim_Pays ),
+    SQRT ( CALCULATE ( AVERAGEX ( E_Fact_ProfilsML, E_Fact_ProfilsML[Valeur] ^ 2 ), E_Dim_Metrique[CodeMetrique] = "PRED_ERROR" ) ),
+    IF ( HASONEVALUE ( E_Dim_Modele[CodeModele] ) && HASONEVALUE ( E_Dim_JeuEvaluation[CodeJeu] ),
+        CALCULATE ( AVERAGE ( E_Fact_ProfilsML[Valeur] ), E_Dim_Metrique[CodeMetrique] = "RMSE" ) )
+)
+
+// Dossier : KPI   Format : 0.000
+[6-06 R²] =
+IF ( HASONEVALUE ( E_Dim_Modele[CodeModele] ) && HASONEVALUE ( E_Dim_JeuEvaluation[CodeJeu] ),
+    CALCULATE ( AVERAGE ( E_Fact_ProfilsML[Valeur] ), E_Dim_Metrique[CodeMetrique] = "R2" ) )
+
+// Dossier : KPI   Format : #,0.00
+[6-07 MAPE (%)] =
+-- avec un pays filtré : recalcul sur ses prédictions ; sinon métrique globale calculée en Python
+IF (
+    ISFILTERED ( E_Dim_Pays ),
+    CALCULATE ( AVERAGEX ( E_Fact_ProfilsML, E_Fact_ProfilsML[Valeur] ), E_Dim_Metrique[CodeMetrique] = "ABS_ERROR" ) / [6-01b Espérance de vie observée] * 100,
+    IF ( HASONEVALUE ( E_Dim_Modele[CodeModele] ) && HASONEVALUE ( E_Dim_JeuEvaluation[CodeJeu] ),
+        CALCULATE ( AVERAGE ( E_Fact_ProfilsML[Valeur] ), E_Dim_Metrique[CodeMetrique] = "MAPE" ) )
+)
+
+// Dossier : KPI   Format : +#,0.0;-#,0.0;0
+[6-08 Gain par rapport à la baseline B1 (%)] =
+IF ( HASONEVALUE ( E_Dim_Modele[CodeModele] ) && HASONEVALUE ( E_Dim_JeuEvaluation[CodeJeu] ),
+    CALCULATE ( AVERAGE ( E_Fact_ProfilsML[Valeur] ), E_Dim_Metrique[CodeMetrique] = "GAIN_VS_B1" ) )
+
+// Dossier : KPI   Format : #,0.0
+[6-09 Part des prédictions à ± 1 an (%)] =
+-- avec un pays filtré : recalcul sur ses prédictions ; sinon métrique globale calculée en Python
+IF (
+    ISFILTERED ( E_Dim_Pays ),
+    DIVIDE ( CALCULATE ( COUNTROWS ( E_Fact_ProfilsML ), E_Dim_Metrique[CodeMetrique] = "ABS_ERROR", E_Fact_ProfilsML[Valeur] <= 1 ), CALCULATE ( COUNTROWS ( E_Fact_ProfilsML ), E_Dim_Metrique[CodeMetrique] = "ABS_ERROR" ) ) * 100,
+    IF ( HASONEVALUE ( E_Dim_Modele[CodeModele] ) && HASONEVALUE ( E_Dim_JeuEvaluation[CodeJeu] ),
+        CALCULATE ( AVERAGE ( E_Fact_ProfilsML[Valeur] ), E_Dim_Metrique[CodeMetrique] = "PCT_WITHIN_1Y" ) )
+)
+
+// Dossier : KPI   Format : #,0.000
+[6-10 Importance des variables (années de MAE)] =
+CALCULATE ( AVERAGE ( E_Fact_ProfilsML[Valeur] ), E_Dim_Metrique[CodeMetrique] = "IMPORTANCE" )
+
+// Dossier : KPI   Format : 0
+[6-10b Rang d'importance] =
+CALCULATE ( MIN ( E_Fact_ProfilsML[Valeur] ), E_Dim_Metrique[CodeMetrique] = "IMPORTANCE_RANK" )
+
+// Dossier : Affichage   Format : 
+[6-11 Modèle utilisé] =
+SELECTEDVALUE ( E_Dim_Modele[Modele], "Sélectionner un modèle" )
+
+// Dossier : KPI   Format : #,0
+[6-12 Observations du dataset ML (pays-années)] =
+CALCULATE ( SUM ( E_Fact_ProfilsML[Valeur] ), E_Dim_Metrique[CodeMetrique] = "N_OBS", REMOVEFILTERS ( E_Dim_Modele ), E_Dim_Modele[CodeModele] = "NA", REMOVEFILTERS ( E_Dim_JeuEvaluation ), E_Dim_JeuEvaluation[CodeJeu] = "NA", REMOVEFILTERS ( E_Dim_Pays ) )
+
+// Dossier : KPI   Format : #,0
+[6-12b Pays du dataset ML] =
+CALCULATE ( SUM ( E_Fact_ProfilsML[Valeur] ), E_Dim_Metrique[CodeMetrique] = "N_COUNTRIES", REMOVEFILTERS ( E_Dim_Modele ), E_Dim_Modele[CodeModele] = "NA", REMOVEFILTERS ( E_Dim_JeuEvaluation ), E_Dim_JeuEvaluation[CodeJeu] = "NA", REMOVEFILTERS ( E_Dim_Pays ) )
+
+// Dossier : KPI   Format : #,0.0
+[6-12c Part de valeurs imputées (%)] =
+CALCULATE ( SUM ( E_Fact_ProfilsML[Valeur] ), E_Dim_Metrique[CodeMetrique] = "PCT_IMPUTED", REMOVEFILTERS ( E_Dim_Modele ), E_Dim_Modele[CodeModele] = "NA", REMOVEFILTERS ( E_Dim_JeuEvaluation ), E_Dim_JeuEvaluation[CodeJeu] = "NA", REMOVEFILTERS ( E_Dim_Pays ) )
+
+// Dossier : Exploration   Format : #,0.00
+[E Valeur de la variable (profil pays)] =
+CALCULATE ( AVERAGE ( E_Fact_ProfilsML[Valeur] ), E_Dim_Metrique[CodeMetrique] = "FEATURE_VALUE" )
+

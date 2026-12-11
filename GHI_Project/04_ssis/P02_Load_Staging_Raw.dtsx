@@ -1,0 +1,318 @@
+<?xml version="1.0"?>
+<DTS:Executable xmlns:DTS="www.microsoft.com/SqlServer/Dts"
+  DTS:refId="Package"
+  DTS:CreationDate="10/17/2026 10:00:00 PM"
+  DTS:CreationName="Microsoft.Package"
+  DTS:CreatorComputerName="GHI"
+  DTS:CreatorName="GHI\Equipe"
+  DTS:Description="Copie traçable des CSV dans STG_RAW (BULK INSERT, colonnes texte)"
+  DTS:DTSID="{51C1B330-C23C-426E-8E8D-C10A3D799ACE}"
+  DTS:ExecutableType="Microsoft.Package"
+  DTS:LastModifiedProductVersion="15.0.2000.180"
+  DTS:LocaleID="1036"
+  DTS:ObjectName="P02_Load_Staging_Raw"
+  DTS:PackageType="5"
+  DTS:VersionBuild="1"
+  DTS:VersionGUID="{FB2C0BBC-0BDD-43B9-A2FF-C4BC681258A2}">
+  <DTS:Property
+    DTS:Name="PackageFormatVersion">8</DTS:Property>
+  <DTS:ConnectionManagers>
+    <DTS:ConnectionManager
+      DTS:refId="Package.ConnectionManagers[GHI_DW]"
+      DTS:CreationName="OLEDB"
+      DTS:DTSID="{BA959CA8-8578-4454-B562-A7A5B52E1DBE}"
+      DTS:ObjectName="GHI_DW">
+      <DTS:PropertyExpression DTS:Name="ConnectionString">@[User::ConnStr]</DTS:PropertyExpression>
+      <DTS:ObjectData>
+        <DTS:ConnectionManager
+          DTS:ConnectionString="Data Source=localhost;Initial Catalog=GHI_DW;Provider=MSOLEDBSQL.1;Integrated Security=SSPI;Auto Translate=False;" />
+      </DTS:ObjectData>
+    </DTS:ConnectionManager>
+  </DTS:ConnectionManagers>
+  <DTS:Variables>
+    <DTS:Variable
+      DTS:CreationName=""
+      DTS:DTSID="{2C6C7544-0B3E-4660-99C0-C955AE168DD9}"
+      DTS:IncludeInDebugDump="2345"
+      DTS:Namespace="User"
+      DTS:ObjectName="ConnStr">
+      <DTS:VariableValue
+        DTS:DataType="8">Data Source=localhost;Initial Catalog=GHI_DW;Provider=MSOLEDBSQL.1;Integrated Security=SSPI;Auto Translate=False;</DTS:VariableValue>
+    </DTS:Variable>
+    <DTS:Variable
+      DTS:CreationName=""
+      DTS:DTSID="{453FE7D5-7F7F-4588-8897-1634D932F5EB}"
+      DTS:IncludeInDebugDump="2345"
+      DTS:Namespace="User"
+      DTS:ObjectName="DataRoot">
+      <DTS:VariableValue
+        DTS:DataType="8">C:\GHI\data</DTS:VariableValue>
+    </DTS:Variable>
+  </DTS:Variables>
+  <DTS:Executables>
+    <DTS:Executable
+      DTS:refId="Package\R01 indicator_catalog"
+      DTS:CreationName="Microsoft.ExecuteSQLTask"
+      DTS:Description="BULK INSERT indicator_catalog.csv -&gt; stg_raw.indicator_catalog"
+      DTS:DTSID="{0AE1A6EA-2D0C-4F38-AD83-7684EE669DBB}"
+      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="R01 indicator_catalog"
+      DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2019; © 2019 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+      DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:PropertyExpression DTS:Name="SqlStatementSource">"EXEC etl.usp_BulkLoad @FilePath = N'" + @[User::DataRoot] + "\\raw\\indicator_catalog.csv', @TableName = N'stg_raw.indicator_catalog';"</DTS:PropertyExpression>
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData
+          SQLTask:Connection="{BA959CA8-8578-4454-B562-A7A5B52E1DBE}"
+          SQLTask:TimeOut="0"
+          SQLTask:SqlStatementSource="-- défini par expression" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable
+      DTS:refId="Package\R02 sources_manifest"
+      DTS:CreationName="Microsoft.ExecuteSQLTask"
+      DTS:Description="BULK INSERT sources_manifest.csv -&gt; stg_raw.sources_manifest"
+      DTS:DTSID="{EB8A3EC7-235E-4BC4-9563-28AAC9C41D6D}"
+      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="R02 sources_manifest"
+      DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2019; © 2019 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+      DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:PropertyExpression DTS:Name="SqlStatementSource">"EXEC etl.usp_BulkLoad @FilePath = N'" + @[User::DataRoot] + "\\raw\\sources_manifest.csv', @TableName = N'stg_raw.sources_manifest';"</DTS:PropertyExpression>
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData
+          SQLTask:Connection="{BA959CA8-8578-4454-B562-A7A5B52E1DBE}"
+          SQLTask:TimeOut="0"
+          SQLTask:SqlStatementSource="-- défini par expression" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable
+      DTS:refId="Package\R03 gho_countries"
+      DTS:CreationName="Microsoft.ExecuteSQLTask"
+      DTS:Description="BULK INSERT gho_countries.csv -&gt; stg_raw.gho_countries"
+      DTS:DTSID="{747D27CB-500A-4870-AB8C-97EDE34F7FCE}"
+      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="R03 gho_countries"
+      DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2019; © 2019 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+      DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:PropertyExpression DTS:Name="SqlStatementSource">"EXEC etl.usp_BulkLoad @FilePath = N'" + @[User::DataRoot] + "\\raw\\gho_countries.csv', @TableName = N'stg_raw.gho_countries';"</DTS:PropertyExpression>
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData
+          SQLTask:Connection="{BA959CA8-8578-4454-B562-A7A5B52E1DBE}"
+          SQLTask:TimeOut="0"
+          SQLTask:SqlStatementSource="-- défini par expression" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable
+      DTS:refId="Package\R04 wb_countries"
+      DTS:CreationName="Microsoft.ExecuteSQLTask"
+      DTS:Description="BULK INSERT wb_countries.csv -&gt; stg_raw.wb_countries"
+      DTS:DTSID="{588C93FD-634F-4B6E-B72C-722F236EFA5A}"
+      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="R04 wb_countries"
+      DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2019; © 2019 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+      DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:PropertyExpression DTS:Name="SqlStatementSource">"EXEC etl.usp_BulkLoad @FilePath = N'" + @[User::DataRoot] + "\\raw\\wb_countries.csv', @TableName = N'stg_raw.wb_countries';"</DTS:PropertyExpression>
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData
+          SQLTask:Connection="{BA959CA8-8578-4454-B562-A7A5B52E1DBE}"
+          SQLTask:TimeOut="0"
+          SQLTask:SqlStatementSource="-- défini par expression" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable
+      DTS:refId="Package\R05 gho_values"
+      DTS:CreationName="Microsoft.ExecuteSQLTask"
+      DTS:Description="BULK INSERT gho_values.csv -&gt; stg_raw.gho_values"
+      DTS:DTSID="{9D65268C-E1F6-4450-A580-02EB63BA5979}"
+      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="R05 gho_values"
+      DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2019; © 2019 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+      DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:PropertyExpression DTS:Name="SqlStatementSource">"EXEC etl.usp_BulkLoad @FilePath = N'" + @[User::DataRoot] + "\\raw\\gho_values.csv', @TableName = N'stg_raw.gho_values';"</DTS:PropertyExpression>
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData
+          SQLTask:Connection="{BA959CA8-8578-4454-B562-A7A5B52E1DBE}"
+          SQLTask:TimeOut="0"
+          SQLTask:SqlStatementSource="-- défini par expression" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable
+      DTS:refId="Package\R06 wb_values"
+      DTS:CreationName="Microsoft.ExecuteSQLTask"
+      DTS:Description="BULK INSERT wb_values.csv -&gt; stg_raw.wb_values"
+      DTS:DTSID="{F825719F-01AD-46E2-81D6-9AC23CCAE8E6}"
+      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="R06 wb_values"
+      DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2019; © 2019 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+      DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:PropertyExpression DTS:Name="SqlStatementSource">"EXEC etl.usp_BulkLoad @FilePath = N'" + @[User::DataRoot] + "\\raw\\wb_values.csv', @TableName = N'stg_raw.wb_values';"</DTS:PropertyExpression>
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData
+          SQLTask:Connection="{BA959CA8-8578-4454-B562-A7A5B52E1DBE}"
+          SQLTask:TimeOut="0"
+          SQLTask:SqlStatementSource="-- défini par expression" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable
+      DTS:refId="Package\R07 who_covid"
+      DTS:CreationName="Microsoft.ExecuteSQLTask"
+      DTS:Description="BULK INSERT who_covid.csv -&gt; stg_raw.who_covid"
+      DTS:DTSID="{73B45AD2-2CAD-40E9-8E01-064371D5158D}"
+      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="R07 who_covid"
+      DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2019; © 2019 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+      DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:PropertyExpression DTS:Name="SqlStatementSource">"EXEC etl.usp_BulkLoad @FilePath = N'" + @[User::DataRoot] + "\\raw\\who_covid.csv', @TableName = N'stg_raw.who_covid';"</DTS:PropertyExpression>
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData
+          SQLTask:Connection="{BA959CA8-8578-4454-B562-A7A5B52E1DBE}"
+          SQLTask:TimeOut="0"
+          SQLTask:SqlStatementSource="-- défini par expression" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable
+      DTS:refId="Package\R08 owid_vacc"
+      DTS:CreationName="Microsoft.ExecuteSQLTask"
+      DTS:Description="BULK INSERT owid_vacc.csv -&gt; stg_raw.owid_vacc"
+      DTS:DTSID="{5F944EE0-995C-4CD3-989F-83C7B488271D}"
+      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="R08 owid_vacc"
+      DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2019; © 2019 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+      DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:PropertyExpression DTS:Name="SqlStatementSource">"EXEC etl.usp_BulkLoad @FilePath = N'" + @[User::DataRoot] + "\\raw\\owid_vacc.csv', @TableName = N'stg_raw.owid_vacc';"</DTS:PropertyExpression>
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData
+          SQLTask:Connection="{BA959CA8-8578-4454-B562-A7A5B52E1DBE}"
+          SQLTask:TimeOut="0"
+          SQLTask:SqlStatementSource="-- défini par expression" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable
+      DTS:refId="Package\R09 flunet"
+      DTS:CreationName="Microsoft.ExecuteSQLTask"
+      DTS:Description="BULK INSERT flunet.csv -&gt; stg_raw.flunet"
+      DTS:DTSID="{22C0E6C6-303D-4DE0-BD09-6520532EDB09}"
+      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="R09 flunet"
+      DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2019; © 2019 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+      DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:PropertyExpression DTS:Name="SqlStatementSource">"EXEC etl.usp_BulkLoad @FilePath = N'" + @[User::DataRoot] + "\\raw\\flunet.csv', @TableName = N'stg_raw.flunet';"</DTS:PropertyExpression>
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData
+          SQLTask:Connection="{BA959CA8-8578-4454-B562-A7A5B52E1DBE}"
+          SQLTask:TimeOut="0"
+          SQLTask:SqlStatementSource="-- défini par expression" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+    <DTS:Executable
+      DTS:refId="Package\R10 ghe_deaths"
+      DTS:CreationName="Microsoft.ExecuteSQLTask"
+      DTS:Description="BULK INSERT ghe_deaths.csv -&gt; stg_raw.ghe_deaths"
+      DTS:DTSID="{9B93CA7C-E16B-4545-98B3-25EC43ABAC37}"
+      DTS:ExecutableType="Microsoft.ExecuteSQLTask"
+      DTS:LocaleID="-1"
+      DTS:ObjectName="R10 ghe_deaths"
+      DTS:TaskContact="Execute SQL Task; Microsoft Corporation; SQL Server 2019; © 2019 Microsoft Corporation; All Rights Reserved;http://www.microsoft.com/sql/support/default.asp;1"
+      DTS:ThreadHint="0">
+      <DTS:Variables />
+      <DTS:PropertyExpression DTS:Name="SqlStatementSource">"EXEC etl.usp_BulkLoad @FilePath = N'" + @[User::DataRoot] + "\\raw\\ghe_deaths.csv', @TableName = N'stg_raw.ghe_deaths';"</DTS:PropertyExpression>
+      <DTS:ObjectData>
+        <SQLTask:SqlTaskData
+          SQLTask:Connection="{BA959CA8-8578-4454-B562-A7A5B52E1DBE}"
+          SQLTask:TimeOut="0"
+          SQLTask:SqlStatementSource="-- défini par expression" xmlns:SQLTask="www.microsoft.com/sqlserver/dts/tasks/sqltask" />
+      </DTS:ObjectData>
+    </DTS:Executable>
+  </DTS:Executables>
+  <DTS:PrecedenceConstraints>
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[Contrainte 1]"
+      DTS:CreationName=""
+      DTS:DTSID="{665AC828-0460-4EEA-B9A0-3C5C96778523}"
+      DTS:From="Package\R01 indicator_catalog"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="Contrainte 1"
+      DTS:To="Package\R02 sources_manifest" />
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[Contrainte 2]"
+      DTS:CreationName=""
+      DTS:DTSID="{8123CE3A-C652-42E7-8591-D2F0DC0B1147}"
+      DTS:From="Package\R02 sources_manifest"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="Contrainte 2"
+      DTS:To="Package\R03 gho_countries" />
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[Contrainte 3]"
+      DTS:CreationName=""
+      DTS:DTSID="{5DA5536C-3D8F-4BD5-93BF-E20B8882520A}"
+      DTS:From="Package\R03 gho_countries"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="Contrainte 3"
+      DTS:To="Package\R04 wb_countries" />
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[Contrainte 4]"
+      DTS:CreationName=""
+      DTS:DTSID="{726D4551-7097-4488-B8D2-83CAC671F8CD}"
+      DTS:From="Package\R04 wb_countries"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="Contrainte 4"
+      DTS:To="Package\R05 gho_values" />
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[Contrainte 5]"
+      DTS:CreationName=""
+      DTS:DTSID="{351CFC40-9097-4105-A5CB-EF16A79E6FC6}"
+      DTS:From="Package\R05 gho_values"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="Contrainte 5"
+      DTS:To="Package\R06 wb_values" />
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[Contrainte 6]"
+      DTS:CreationName=""
+      DTS:DTSID="{32053EF8-D5D8-4675-98C5-61E53FEFDC99}"
+      DTS:From="Package\R06 wb_values"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="Contrainte 6"
+      DTS:To="Package\R07 who_covid" />
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[Contrainte 7]"
+      DTS:CreationName=""
+      DTS:DTSID="{5E8AB70C-3F1E-4E8F-83DC-BE01A73DA92F}"
+      DTS:From="Package\R07 who_covid"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="Contrainte 7"
+      DTS:To="Package\R08 owid_vacc" />
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[Contrainte 8]"
+      DTS:CreationName=""
+      DTS:DTSID="{D18C2A6E-07DC-465B-B3FB-8E9C581C4E4C}"
+      DTS:From="Package\R08 owid_vacc"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="Contrainte 8"
+      DTS:To="Package\R09 flunet" />
+    <DTS:PrecedenceConstraint
+      DTS:refId="Package.PrecedenceConstraints[Contrainte 9]"
+      DTS:CreationName=""
+      DTS:DTSID="{CC4C01ED-6FFA-4B62-8AE7-23B239D70A81}"
+      DTS:From="Package\R09 flunet"
+      DTS:LogicalAnd="True"
+      DTS:ObjectName="Contrainte 9"
+      DTS:To="Package\R10 ghe_deaths" />
+  </DTS:PrecedenceConstraints>
+</DTS:Executable>

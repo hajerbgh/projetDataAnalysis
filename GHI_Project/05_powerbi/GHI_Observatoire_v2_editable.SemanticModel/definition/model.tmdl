@@ -1,0 +1,50 @@
+model Model
+	culture: fr-FR
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: fr-FR
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation PBI_QueryOrder = ["ServeurSQL","BaseDW","A_Fact_SanteAnnuelle","A_Dim_Pays","A_Dim_Date","A_Dim_Indicateur","A_Dim_Cause","A_Dim_Sexe","A_Dim_Age","A_Dim_Source","B_Fact_Epidemies","B_Dim_Pays","B_Dim_Date","B_Dim_Maladie","B_Dim_Metrique","B_Dim_Source","C_Fact_Vaccination","C_Dim_Pays","C_Dim_Date","C_Dim_Antigene","C_Dim_Metrique","C_Dim_Source","D_Fact_SystemesSante","D_Dim_Pays","D_Dim_Date","D_Dim_Indicateur","D_Dim_Source","E_Fact_ProfilsML","E_Dim_Pays","E_Dim_Date","E_Dim_Modele","E_Dim_Variable","E_Dim_JeuEvaluation","E_Dim_Metrique"]
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBIDesktopVersion = 2.138.1203.0 (24.11)
+
+annotation PBI_ProTooling = ["DevMode"]
+
+ref table A_Fact_SanteAnnuelle
+ref table A_Dim_Pays
+ref table A_Dim_Date
+ref table A_Dim_Indicateur
+ref table A_Dim_Cause
+ref table A_Dim_Sexe
+ref table A_Dim_Age
+ref table A_Dim_Source
+ref table B_Fact_Epidemies
+ref table B_Dim_Pays
+ref table B_Dim_Date
+ref table B_Dim_Maladie
+ref table B_Dim_Metrique
+ref table B_Dim_Source
+ref table C_Fact_Vaccination
+ref table C_Dim_Pays
+ref table C_Dim_Date
+ref table C_Dim_Antigene
+ref table C_Dim_Metrique
+ref table C_Dim_Source
+ref table D_Fact_SystemesSante
+ref table D_Dim_Pays
+ref table D_Dim_Date
+ref table D_Dim_Indicateur
+ref table D_Dim_Source
+ref table E_Fact_ProfilsML
+ref table E_Dim_Pays
+ref table E_Dim_Date
+ref table E_Dim_Modele
+ref table E_Dim_Variable
+ref table E_Dim_JeuEvaluation
+ref table E_Dim_Metrique
+ref table DAX_Sante_Large
+

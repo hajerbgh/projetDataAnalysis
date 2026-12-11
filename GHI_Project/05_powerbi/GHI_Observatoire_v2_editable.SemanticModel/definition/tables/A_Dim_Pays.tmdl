@@ -1,0 +1,79 @@
+table A_Dim_Pays
+	lineageTag: 96ef8681-13d6-4313-a066-717f608fa341
+
+	column A_CountryKey
+		dataType: int64
+		isHidden
+		lineageTag: bcfc509f-61b2-40ec-a788-6976e7314356
+		summarizeBy: none
+		sourceColumn: A_CountryKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column ISO3
+		dataType: string
+		lineageTag: 5db8bec5-ca6f-41d7-81a9-50df52296976
+		summarizeBy: none
+		sourceColumn: ISO3
+
+		annotation SummarizationSetBy = Automatic
+
+	column Pays
+		dataType: string
+		lineageTag: 0e63ff71-a392-4e6d-ab45-a710481bf12d
+		summarizeBy: none
+		sourceColumn: Pays
+
+		annotation SummarizationSetBy = Automatic
+
+	column RegionOMS
+		dataType: string
+		lineageTag: e83510e9-cb16-4345-a6ef-532bb614b23a
+		summarizeBy: none
+		sourceColumn: RegionOMS
+
+		annotation SummarizationSetBy = Automatic
+
+	column RegionBM
+		dataType: string
+		lineageTag: e9348cff-d847-4be7-8c83-0ebc923e06f7
+		summarizeBy: none
+		sourceColumn: RegionBM
+
+		annotation SummarizationSetBy = Automatic
+
+	column GroupeRevenu
+		dataType: string
+		lineageTag: cbcce1f0-ceca-4569-a649-284c3bdacfa0
+		summarizeBy: none
+		sourceColumn: GroupeRevenu
+
+		annotation SummarizationSetBy = Automatic
+
+	column PaysISO
+		dataType: string
+		lineageTag: c4be660f-dff0-4c4b-b944-ba727f4cfddc
+		summarizeBy: none
+		sourceColumn: PaysISO
+
+		annotation SummarizationSetBy = Automatic
+
+	partition A_Dim_Pays = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(ServeurSQL, BaseDW),
+				    Donnees = Source{[Schema="dm_sa",Item="A_Dim_Pays"]}[Data],
+				    Decoupe = Table.TransformColumns(Donnees, {{"Pays", Text.Trim, type text}}),
+				    Revenu = Table.ReplaceValue(Decoupe, null, "Non classé", Replacer.ReplaceValue, {"GroupeRevenu"}),
+				    SansISOVide = Table.SelectRows(Revenu, each [ISO3] <> null),
+				    PaysISO = Table.AddColumn(SansISOVide, "PaysISO", each [Pays] & " (" & [ISO3] & ")", type text)
+				in
+				    PaysISO
+
+	annotation PBI_ResultType = Table
+
+	annotation GHI_Etoile = A — Santé annuelle & mortalité
+
+	annotation PBI_NavigationStepName = Navigation
+

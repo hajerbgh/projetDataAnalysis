@@ -1,0 +1,113 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "ReportSection4",
+  "displayName": "2 Systèmes de santé et résilience",
+  "displayOption": "FitToPage",
+  "height": 720,
+  "width": 1280,
+  "objects": {
+    "outspacePane": [
+      {
+        "properties": {
+          "width": {
+            "expr": {
+              "Literal": {
+                "Value": "181L"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "background": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#F3F6FA'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
+    ],
+    "outspace": [
+      {
+        "properties": {
+          "color": {
+            "solid": {
+              "color": {
+                "expr": {
+                  "Literal": {
+                    "Value": "'#E7ECF3'"
+                  }
+                }
+              }
+            }
+          },
+          "transparency": {
+            "expr": {
+              "Literal": {
+                "Value": "0D"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "visualInteractions": [
+    {
+      "source": "46ea99e23ae7bc5f776e",
+      "target": "e23200474031f6315f7b",
+      "type": "HighlightFilter"
+    },
+    {
+      "source": "46ea99e23ae7bc5f776e",
+      "target": "6c2caded4d68b38d31ca",
+      "type": "HighlightFilter"
+    },
+    {
+      "source": "46ea99e23ae7bc5f776e",
+      "target": "a88e2632b0579003d0e4",
+      "type": "HighlightFilter"
+    },
+    {
+      "source": "46ea99e23ae7bc5f776e",
+      "target": "179286cec1d82452510a",
+      "type": "HighlightFilter"
+    },
+    {
+      "source": "46ea99e23ae7bc5f776e",
+      "target": "9021e361efb5d368693f",
+      "type": "HighlightFilter"
+    },
+    {
+      "source": "46ea99e23ae7bc5f776e",
+      "target": "1cc7fe471c12d30c65a5",
+      "type": "HighlightFilter"
+    },
+    {
+      "source": "46ea99e23ae7bc5f776e",
+      "target": "f1da9abacac1f77bce7d",
+      "type": "HighlightFilter"
+    },
+    {
+      "source": "46ea99e23ae7bc5f776e",
+      "target": "441704d1e66ed7c1957f",
+      "type": "HighlightFilter"
+    }
+  ]
+}

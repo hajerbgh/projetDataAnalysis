@@ -1,0 +1,64 @@
+table A_Dim_Date
+	lineageTag: a1939b5d-2f81-4e70-9acd-0852d85847e9
+
+	column A_DateKey
+		dataType: int64
+		isHidden
+		lineageTag: 050275e7-be45-4367-954f-110933987432
+		summarizeBy: none
+		sourceColumn: A_DateKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column DateComplete
+		dataType: dateTime
+		formatString: dd/mm/yyyy
+		lineageTag: 6c0f8022-16ea-4321-8106-38404ef07005
+		summarizeBy: none
+		sourceColumn: DateComplete
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Annee
+		dataType: int64
+		lineageTag: 583e94b2-3873-4d63-ab56-30d67673d6f6
+		summarizeBy: none
+		sourceColumn: Annee
+
+		annotation SummarizationSetBy = Automatic
+
+	column PhasePandemique
+		dataType: string
+		lineageTag: b1086f74-e6cf-4c54-8628-3b576a5c09b5
+		summarizeBy: none
+		sourceColumn: PhasePandemique
+
+		annotation SummarizationSetBy = Automatic
+
+	column Decennie
+		dataType: int64
+		formatString: 0
+		lineageTag: 7655a1e8-9219-4ff2-9d4f-b68cbd334d4b
+		summarizeBy: none
+		sourceColumn: Decennie
+
+		annotation SummarizationSetBy = Automatic
+
+	partition A_Dim_Date = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(ServeurSQL, BaseDW),
+				    Donnees = Source{[Schema="dm_sa",Item="A_Dim_Date"]}[Data],
+				    Decennie = Table.AddColumn(Donnees, "Decennie", each Number.IntegerDivide([Annee], 10) * 10, Int64.Type)
+				in
+				    Decennie
+
+	annotation PBI_ResultType = Table
+
+	annotation GHI_Etoile = A — Santé annuelle & mortalité
+
+	annotation PBI_NavigationStepName = Navigation
+

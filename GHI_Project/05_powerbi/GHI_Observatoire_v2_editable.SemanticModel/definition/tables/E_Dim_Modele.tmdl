@@ -1,0 +1,85 @@
+table E_Dim_Modele
+	lineageTag: 04d4ec87-5ba7-4075-853c-f1095085057b
+
+	column E_ModelKey
+		dataType: int64
+		isHidden
+		lineageTag: 8c88f172-3f31-480f-9b5f-300adc3fa395
+		summarizeBy: none
+		sourceColumn: E_ModelKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column CodeModele
+		dataType: string
+		lineageTag: 371c901c-62c5-418c-8275-8c28ea7fa377
+		summarizeBy: none
+		sourceColumn: CodeModele
+
+		annotation SummarizationSetBy = Automatic
+
+	column Modele
+		dataType: string
+		lineageTag: d35b01e9-78a6-4002-a792-95952bec0ded
+		summarizeBy: none
+		sourceColumn: Modele
+
+		annotation SummarizationSetBy = Automatic
+
+	column Version
+		dataType: string
+		lineageTag: 75399046-d1b5-4ec3-bc47-1b5dcfa7f57d
+		summarizeBy: none
+		sourceColumn: Version
+
+		annotation SummarizationSetBy = Automatic
+
+	column Algorithme
+		dataType: string
+		lineageTag: a619194d-8e22-44d4-81bd-3b1bd55e0589
+		summarizeBy: none
+		sourceColumn: Algorithme
+
+		annotation SummarizationSetBy = Automatic
+
+	column JeuVariables
+		dataType: string
+		lineageTag: c6a44652-636e-4373-aefd-84ef81d2145d
+		summarizeBy: none
+		sourceColumn: JeuVariables
+
+		annotation SummarizationSetBy = Automatic
+
+	column PeriodeEntrainement
+		dataType: string
+		lineageTag: c612ed44-b413-407e-b0a9-a34a0dfca1e4
+		summarizeBy: none
+		sourceColumn: PeriodeEntrainement
+
+		annotation SummarizationSetBy = Automatic
+
+	column SchemaValidation
+		dataType: string
+		lineageTag: 9518f982-91c4-4ac4-92c4-c5d8f5cad757
+		summarizeBy: none
+		sourceColumn: SchemaValidation
+
+		annotation SummarizationSetBy = Automatic
+
+	partition E_Dim_Modele = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(ServeurSQL, BaseDW),
+				    Donnees = Source{[Schema="dm_ml",Item="E_Dim_Modele"]}[Data],
+				    SansDoublons = Table.Distinct(Donnees, {"CodeModele"}),
+				    Trie = Table.Sort(SansDoublons, {{"Modele", Order.Ascending}})
+				in
+				    Trie
+
+	annotation PBI_ResultType = Table
+
+	annotation GHI_Etoile = E — Profils pays & prévision
+
+	annotation PBI_NavigationStepName = Navigation
+

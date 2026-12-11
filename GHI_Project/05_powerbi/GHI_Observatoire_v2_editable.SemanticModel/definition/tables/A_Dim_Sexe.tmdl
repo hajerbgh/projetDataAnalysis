@@ -1,0 +1,41 @@
+table A_Dim_Sexe
+	lineageTag: 89b3d899-9728-4a83-9761-b3503382ab90
+
+	column A_SexKey
+		dataType: int64
+		isHidden
+		lineageTag: 79ee6f74-77ae-4ead-a0a1-fc1889ff3206
+		summarizeBy: none
+		sourceColumn: A_SexKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column CodeSexe
+		dataType: string
+		lineageTag: 3ab12a5e-5536-4441-8cbb-a8086a3e37f4
+		summarizeBy: none
+		sourceColumn: CodeSexe
+
+		annotation SummarizationSetBy = Automatic
+
+	column Sexe
+		dataType: string
+		lineageTag: f63cfdf8-339e-4500-8a3b-22f0872ab6d9
+		summarizeBy: none
+		sourceColumn: Sexe
+
+		annotation SummarizationSetBy = Automatic
+
+	partition A_Dim_Sexe = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(ServeurSQL, BaseDW),
+				    Donnees = Source{[Schema="dm_sa",Item="A_Dim_Sexe"]}[Data]
+				in
+				    Donnees
+
+	annotation PBI_ResultType = Table
+
+	annotation GHI_Etoile = A — Santé annuelle & mortalité
+

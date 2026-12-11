@@ -1,0 +1,76 @@
+table A_Dim_Indicateur
+	lineageTag: a30270f2-5814-4ba5-83a4-423bd55817a9
+
+	column A_IndicatorKey
+		dataType: int64
+		isHidden
+		lineageTag: 3eba2e5d-93d8-44b7-acaf-583596f7622c
+		summarizeBy: none
+		sourceColumn: A_IndicatorKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column CodeIndicateur
+		dataType: string
+		lineageTag: 8253128b-a1a0-4fe9-a864-579e8b7bb897
+		summarizeBy: none
+		sourceColumn: CodeIndicateur
+
+		annotation SummarizationSetBy = Automatic
+
+	column Indicateur
+		dataType: string
+		lineageTag: 5b358e45-e399-418f-a163-ef03dff4773d
+		summarizeBy: none
+		sourceColumn: Indicateur
+
+		annotation SummarizationSetBy = Automatic
+
+	column Unite
+		dataType: string
+		lineageTag: 7167a2c4-d9b7-44ed-92fa-9c06ed897039
+		summarizeBy: none
+		sourceColumn: Unite
+
+		annotation SummarizationSetBy = Automatic
+
+	column Categorie
+		dataType: string
+		lineageTag: 1f6dba2f-efd0-40d2-ac5f-eb7aa7506ca3
+		summarizeBy: none
+		sourceColumn: Categorie
+
+		annotation SummarizationSetBy = Automatic
+
+	column SensFavorable
+		dataType: string
+		lineageTag: 3b14e1d0-9ce9-4151-87ac-902f5fd37666
+		summarizeBy: none
+		sourceColumn: SensFavorable
+
+		annotation SummarizationSetBy = Automatic
+
+	column RegleAgregation
+		dataType: string
+		lineageTag: 2c77efe9-8be5-494f-95f7-77295fd989b8
+		summarizeBy: none
+		sourceColumn: RegleAgregation
+
+		annotation SummarizationSetBy = Automatic
+
+	partition A_Dim_Indicateur = m
+		mode: import
+		source =
+				let
+				    Source = Sql.Database(ServeurSQL, BaseDW),
+				    Donnees = Source{[Schema="dm_sa",Item="A_Dim_Indicateur"]}[Data],
+				    Format = Table.TransformColumns(Donnees, {{"Categorie", Text.Proper, type text}, {"Unite", Text.Trim, type text}})
+				in
+				    Format
+
+	annotation PBI_ResultType = Table
+
+	annotation GHI_Etoile = A — Santé annuelle & mortalité
+
+	annotation PBI_NavigationStepName = Navigation
+
